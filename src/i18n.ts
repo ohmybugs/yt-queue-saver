@@ -1,4 +1,5 @@
 import type messages from '../_locales/en/messages.json';
+import type { SavedQueue } from './queue.ts';
 
 export type MessageKey = keyof typeof messages;
 
@@ -7,5 +8,8 @@ export const t = (key: MessageKey, ...subs: (string | number)[]): string =>
 
 export const videoCount = (n: number): string => (n === 1 ? t('oneVideo') : t('videos', n));
 
-export const queueMeta = (n: number, savedAt: number): string =>
-  `${videoCount(n)} · ${new Date(savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
+// Position of the playing video, as YouTube's queue panel shows it.
+export const queueMeta = (queue: SavedQueue): string => {
+  const when = new Date(queue.savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return `${queue.current + 1}/${queue.items.length} · ${when}`;
+};

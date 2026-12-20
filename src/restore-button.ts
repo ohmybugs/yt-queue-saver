@@ -122,7 +122,7 @@ export function restoreButton(queues: SavedQueue[], enabled: boolean, on: Restor
   menu.setAttribute('aria-label', t('savedQueues'));
   menu.hidden = true;
   const items = queues.map(q => {
-    const item = menuItem(firstTitle(q), queueMeta(q.items.length, q.savedAt), () => {
+    const item = menuItem(firstTitle(q), queueMeta(q), () => {
       close();
       on.restore(q);
     });

@@ -35,7 +35,7 @@ async function restore(queue: SavedQueue): Promise<void> {
 
 function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFragment {
   const row = template.content.cloneNode(true) as DocumentFragment;
-  find(row, '.meta').textContent = queueMeta(queue.items.length, queue.savedAt);
+  find(row, '.meta').textContent = queueMeta(queue);
   const titles = find(row, '.titles');
   for (const item of queue.items.slice(queue.current, queue.current + SHOWN_TITLES)) {
     const li = document.createElement('li');
