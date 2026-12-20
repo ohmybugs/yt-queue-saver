@@ -1,6 +1,6 @@
 // Split button in the masthead: restore the latest queue, or pick one of
 // the saved ones from its menu.
-import type { SavedQueue } from './queue.ts';
+import { groupQueues, type SavedQueue } from './queue.ts';
 import { queueMeta, t } from './i18n.ts';
 
 export interface RestoreButtonHandlers {
@@ -54,6 +54,10 @@ const CSS = `
   }
   .title { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .meta { display: block; font-size: 12px; line-height: 18px; color: var(--yt-sys-color-baseline--text-secondary, #606060); }
+  .group {
+    padding: 8px 16px 4px; font-size: 12px; line-height: 18px; font-weight: 500;
+    color: var(--yt-sys-color-baseline--text-secondary, #606060);
+  }
   hr { margin: 8px 0; border: 0; border-top: 1px solid var(--yt-sys-color-baseline--outline, rgb(0 0 0 / 0.1)); }
   @media (prefers-reduced-motion: reduce) { .more svg { transition: none; } }
 `;
@@ -121,19 +125,30 @@ export function restoreButton(queues: SavedQueue[], enabled: boolean, on: Restor
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', t('savedQueues'));
   menu.hidden = true;
-  const items = queues.map(q => {
-    const item = menuItem(firstTitle(q), queueMeta(q), () => {
-      close();
-      on.restore(q);
-    });
-    item.disabled = !enabled;
-    return item;
+  const groups = groupQueues(queues, Date.now()).map(([group, saved], n) => {
+    const label = document.createElement('div');
+    label.className = 'group';
+    label.id = `yqs-group-${n}`;
+    label.textContent = t(group);
+    const el = document.createElement('div');
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-labelledby', label.id);
+    el.append(label, ...saved.map(q => {
+      const item = menuItem(firstTitle(q), queueMeta(q, group !== 'pinned'), () => {
+        close();
+        on.restore(q);
+      });
+      item.disabled = !enabled;
+      return item;
+    }));
+    return el;
   });
+  const items = [...groups.flatMap(g => [...g.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')])];
   const manage = menuItem(t('manageQueues'), '', () => {
     close();
     on.manage();
   });
-  menu.append(...items, ...(items.length ? [document.createElement('hr')] : []), manage);
+  menu.append(...groups, ...(items.length ? [document.createElement('hr')] : []), manage);
   const focusable = [...items, manage];
 
   const onOutside = (e: Event): void => {

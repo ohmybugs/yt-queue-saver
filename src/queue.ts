@@ -65,6 +65,18 @@ export function dayGroup(savedAt: number, now: number): DayGroup {
   return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 7 ? 'thisWeek' : 'older';
 }
 
+export type QueueGroup = DayGroup | 'pinned';
+
+// Pinned queues first, then the others by day, newest first as saved.
+export function groupQueues(queues: SavedQueue[], now: number): [QueueGroup, SavedQueue[]][] {
+  const groups = new Map<QueueGroup, SavedQueue[]>();
+  for (const q of [...queues.filter(q => q.pinned), ...queues.filter(q => !q.pinned)]) {
+    const group = q.pinned ? 'pinned' : dayGroup(q.savedAt, now);
+    groups.set(group, [...groups.get(group) ?? [], q]);
+  }
+  return [...groups];
+}
+
 const sameVideos = (a: SavedQueue, b: SavedQueue): boolean =>
   a.items.length === b.items.length && a.items.every((item, i) => item.id === b.items[i]?.id);
 

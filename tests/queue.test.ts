@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  dayGroup, idsToRestore, isNewQueue, lostQueueFor, toSavedQueue, upsertQueue, type SavedQueue,
+  dayGroup, groupQueues, idsToRestore, isNewQueue, lostQueueFor, toSavedQueue, upsertQueue, type SavedQueue,
 } from '../src/queue.ts';
 
 const queue = (id: string, ids: string[], current = 0, extra: Partial<SavedQueue> = {}): SavedQueue => ({
@@ -77,4 +77,15 @@ test('groups saved queues by calendar day', () => {
   assert.equal(dayGroup(at(19, 23), now), 'yesterday');
   assert.equal(dayGroup(at(14, 12), now), 'thisWeek');
   assert.equal(dayGroup(at(13, 12), now), 'older');
+});
+
+test('groups pinned queues first, then by day', () => {
+  const now = new Date(2026, 11, 20, 12).getTime();
+  const saved = [
+    queue('a', ['a'], 0, { savedAt: now }),
+    queue('b', ['b'], 0, { savedAt: now - 86_400_000 }),
+    queue('p', ['p'], 0, { savedAt: now, pinned: true }),
+  ];
+  assert.deepEqual(groupQueues(saved, now).map(([g, qs]) => [g, qs.map(q => q.id)]),
+    [['pinned', ['p']], ['today', ['a']], ['yesterday', ['b']]]);
 });

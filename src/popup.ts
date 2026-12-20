@@ -1,5 +1,5 @@
 import {
-  dayGroup, loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type PlayingRequest, type RestoreRequest, type SavedQueue, type Settings,
+  groupQueues, loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type PlayingRequest, type RestoreRequest, type SavedQueue, type Settings,
 } from './queue.ts';
 import { queueMeta, t } from './i18n.ts';
 
@@ -187,17 +187,11 @@ async function render(): Promise<void> {
   const queues = await loadQueues();
   const list = find<HTMLUListElement>(document, '#queues');
   const template = find<HTMLTemplateElement>(document, '#queue');
-  const now = Date.now();
   const playingId = await playing;
-  let group = '';
-  const sorted = [...queues.filter(q => q.pinned), ...queues.filter(q => !q.pinned)];
-  list.replaceChildren(...sorted.flatMap(q => {
-    const day = q.pinned ? 'pinned' : dayGroup(q.savedAt, now);
-    const rows: Node[] = [queueRow(template, q, q.id === playingId)];
-    if (day !== group) rows.unshift(groupHeader(t(day)));
-    group = day;
-    return rows;
-  }));
+  list.replaceChildren(...groupQueues(queues, Date.now()).flatMap(([group, items]) => [
+    groupHeader(t(group)),
+    ...items.map(q => queueRow(template, q, q.id === playingId)),
+  ]));
   const empty = find<HTMLParagraphElement>(document, '#empty');
   empty.textContent = t('empty');
   empty.hidden = queues.length > 0;
