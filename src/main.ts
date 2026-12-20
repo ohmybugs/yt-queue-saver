@@ -86,7 +86,7 @@ window.addEventListener('message', async (e: MessageEvent<unknown>) => {
   const ok = ids.length > 0 && await addToQueue(ids);
   const { playAt } = e.data;
   if (ok && Number.isInteger(playAt) && playAt !== undefined) player()?.playVideoAt(playAt);
-  send({ yqs: 'restored', ok });
+  send({ yqs: 'restored', ok, queue: readQueue() });
 });
 
 let last = '';

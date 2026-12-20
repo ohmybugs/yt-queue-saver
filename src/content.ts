@@ -51,7 +51,10 @@ function fromPage(id: string): QueueItem | null {
   return text ? { id, title: text, channel: '' } : null;
 }
 
+// While restoring, the player reports the queue as it grows from its first
+// video: it is saved once restored, or that partial queue would be kept.
 function onLiveQueue(queue: LiveQueue | null): void {
+  if (restoring) return;
   const ids = queue?.ids.filter(id => VIDEO_ID.test(id)) ?? [];
   if (!queue || !ids.length) {
     live = null;
@@ -60,17 +63,19 @@ function onLiveQueue(queue: LiveQueue | null): void {
   if (isNewQueue(lastIds, ids)) liveKey = crypto.randomUUID();
   lastIds = ids;
   live = { ...queue, ids };
+  // A single video is no queue: there would be nothing to restore.
+  if (ids.length < 2) return;
   const current = live;
   const key = liveKey;
   void update(queues => upsertQueue(queues, toSavedQueue(current, key, queues, fromPage, Date.now())));
 }
 
-function askPageToRestore(ids: string[], playAt: number | undefined): Promise<boolean> {
+function askPageToRestore(ids: string[], playAt: number | undefined): Promise<{ ok: boolean; queue: LiveQueue | null }> {
   return new Promise(resolve => {
     const onReply = (e: MessageEvent<unknown>): void => {
       if (e.source !== window || !isPageMessage(e.data) || e.data.yqs !== 'restored') return;
       window.removeEventListener('message', onReply);
-      resolve(e.data.ok);
+      resolve(e.data);
     };
     window.addEventListener('message', onReply);
     const request: PageMessage = playAt === undefined ? { yqs: 'restore', ids } : { yqs: 'restore', ids, playAt };
@@ -89,9 +94,10 @@ async function restore(queue: SavedQueue, mode: RestoreMode): Promise<boolean> {
   showToast(null);
   void refreshButton();
   const playAt = mode === 'full' && queue.current > 0 ? queue.current : undefined;
-  const ok = await askPageToRestore(idsToRestore(queue, playingId()), playAt);
+  const { ok, queue: restored } = await askPageToRestore(idsToRestore(queue, playingId()), playAt);
   restoring = false;
-  // The restored queue is saved under its new id, so drop the old copy.
+  // Saved before the old copy goes, so a closed tab can't lose both.
+  onLiveQueue(restored);
   if (ok) await update(queues => queues.filter(q => q.id !== queue.id));
   showToast({ text: t(ok ? 'restored' : 'restoreFailed'), timeout: 4000 });
   void refreshButton();

@@ -28,7 +28,7 @@ export interface LiveQueue {
 export type PageMessage =
   | { yqs: 'queue'; queue: LiveQueue | null }
   | { yqs: 'restore'; ids: string[]; playAt?: number }
-  | { yqs: 'restored'; ok: boolean };
+  | { yqs: 'restored'; ok: boolean; queue: LiveQueue | null };
 
 /** Popup → content script message. */
 export interface RestoreRequest {
