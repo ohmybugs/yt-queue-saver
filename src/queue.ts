@@ -31,6 +31,8 @@ export type PageMessage =
 /** Popup → content script message. */
 export interface RestoreRequest {
   restore: string;
+  /** Also re-add the videos watched before the one that was playing. */
+  fromStart?: boolean;
 }
 
 /** Content script → service worker: open the popup. */

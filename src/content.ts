@@ -80,8 +80,14 @@ function askPageToRestore(ids: string[]): Promise<boolean> {
   });
 }
 
-async function restore(queue: SavedQueue): Promise<boolean> {
+async function restore(queue: SavedQueue, fromStart = false): Promise<boolean> {
   if (restoring) return false;
+  // The queue can only start from the playing video: open the first one.
+  const first = queue.items[0];
+  if (fromStart && first && playingId() !== first.id) {
+    location.assign(`/watch?v=${first.id}#yqs=${queue.id}&all`);
+    return true;
+  }
   restoring = true;
   showToast(null);
   void refreshButton();
@@ -190,12 +196,13 @@ async function offerRestore(): Promise<void> {
   const playing = playingId();
   if (restoring || live || !playing) return;
   const queues = await loadQueues();
-  const restoreId = new URLSearchParams(location.hash.slice(1)).get('yqs');
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const restoreId = hash.get('yqs');
   if (restoreId) {
     history.replaceState(null, '', location.pathname + location.search);
     const queue = queues.find(q => q.id === restoreId);
     if (queue) {
-      await restore(queue);
+      await restore(queue, hash.has('all'));
       return;
     }
   }
@@ -236,7 +243,7 @@ chrome.runtime.onMessage.addListener((msg: unknown, _sender, reply: (ok: boolean
   void loadQueues()
     .then(queues => {
       const queue = queues.find(q => q.id === msg.restore);
-      return queue ? restore(queue) : false;
+      return queue ? restore(queue, msg.fromStart) : false;
     })
     .then(reply);
   return true;

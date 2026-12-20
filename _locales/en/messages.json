@@ -13,5 +13,6 @@
   "restoreQueue": {"message": "Restore queue"},
   "manageQueues": {"message": "Manage saved queues"},
   "showButton": {"message": "Show the restore button on YouTube"},
+  "restoreAll": {"message": "From the start"},
   "savedQueues": {"message": "Saved queues"}
 }

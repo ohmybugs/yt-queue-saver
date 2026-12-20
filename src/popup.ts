@@ -17,9 +17,9 @@ async function remove(id: string): Promise<void> {
   await render();
 }
 
-async function restore(queue: SavedQueue): Promise<void> {
+async function restore(queue: SavedQueue, fromStart: boolean): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const request: RestoreRequest = { restore: queue.id };
+  const request: RestoreRequest = { restore: queue.id, fromStart };
   if (tab?.id !== undefined && tab.url?.startsWith('https://www.youtube.com/watch')) {
     try {
       await chrome.tabs.sendMessage(tab.id, request);
@@ -29,9 +29,10 @@ async function restore(queue: SavedQueue): Promise<void> {
       // Tab opened before the extension was installed: no content script there.
     }
   }
-  const start = queue.items[queue.current] ?? queue.items[0];
+  const start = queue.items[fromStart ? 0 : queue.current] ?? queue.items[0];
   if (!start) return;
-  await chrome.tabs.create({ url: `https://www.youtube.com/watch?v=${start.id}#yqs=${queue.id}` });
+  const hash = `yqs=${queue.id}${fromStart ? '&all' : ''}`;
+  await chrome.tabs.create({ url: `https://www.youtube.com/watch?v=${start.id}#${hash}` });
   window.close();
 }
 
@@ -50,7 +51,11 @@ function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFra
   del.addEventListener('click', () => void remove(queue.id));
   const res = find<HTMLButtonElement>(row, '[data-action="restore"]');
   res.textContent = t('restore');
-  res.addEventListener('click', () => void restore(queue));
+  res.addEventListener('click', () => void restore(queue, false));
+  const all = find<HTMLButtonElement>(row, '[data-action="restore-all"]');
+  all.textContent = t('restoreAll');
+  all.hidden = queue.current === 0;
+  all.addEventListener('click', () => void restore(queue, true));
   return row;
 }
 
