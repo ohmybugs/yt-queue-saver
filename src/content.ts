@@ -1,9 +1,10 @@
 import {
   idsToRestore, isNewQueue, isPageMessage, loadQueues, lostQueueFor, STORAGE_KEY, toSavedQueue,
   upsertQueue, VIDEO_ID, type LiveQueue, type PageMessage, type QueueItem, type RestoreRequest,
-  type SavedQueue,
+  type ManageRequest, type SavedQueue,
 } from './queue.ts';
 import { t, videoCount } from './i18n.ts';
+import { restoreButton } from './restore-button.ts';
 
 const ITEM = 'ytd-playlist-panel-video-renderer';
 
@@ -83,12 +84,44 @@ async function restore(queue: SavedQueue): Promise<boolean> {
   if (restoring) return false;
   restoring = true;
   showToast(null);
+  void refreshButton();
   const ok = await askPageToRestore(idsToRestore(queue, playingId()));
   restoring = false;
   // The restored queue is saved under its new id, so drop the old copy.
   if (ok) await update(queues => queues.filter(q => q.id !== queue.id));
   showToast({ text: t(ok ? 'restored' : 'restoreFailed'), timeout: 4000 });
+  void refreshButton();
   return ok;
+}
+
+let button: HTMLElement | null = null;
+let buttonKey = '';
+
+// Off a watch page there is no player to queue into: open the queue's
+// video and let offerRestore pick up the hash.
+function restoreFromButton(queue: SavedQueue): void {
+  if (playingId()) return void restore(queue);
+  const start = queue.items[queue.current] ?? queue.items[0];
+  if (start) location.assign(`/watch?v=${start.id}#yqs=${queue.id}`);
+}
+
+// Left of the masthead's create button. While a queue plays, the menu
+// offers the other saved queues, added after it.
+async function refreshButton(): Promise<void> {
+  const queues = await loadQueues();
+  const others = queues.filter(q => !live || q.id !== liveKey);
+  const key = JSON.stringify([restoring, others]);
+  if (key === buttonKey && (!button || button.isConnected)) return;
+  buttonKey = key;
+  button?.remove();
+  button = null;
+  const end = document.querySelector('ytd-masthead #end');
+  if (!end) return;
+  button = restoreButton(others, !restoring, {
+    restore: restoreFromButton,
+    manage: () => void chrome.runtime.sendMessage<ManageRequest>({ manage: true }),
+  });
+  end.prepend(button);
 }
 
 // Inline, not a web-accessible file, so sites can't detect the extension.
@@ -189,6 +222,9 @@ const isRestoreRequest = (msg: unknown): msg is RestoreRequest =>
 
 // The queue panel renders a moment after navigation: give it time first.
 const checkSoon = (): void => void setTimeout(() => void offerRestore(), 3000);
+// YouTube re-renders the sidebar on navigation and may drop the button.
+setInterval(() => void refreshButton(), 1000);
+chrome.storage.onChanged.addListener(() => void refreshButton());
 document.addEventListener('yt-navigate-finish', checkSoon);
 checkSoon();
 window.addEventListener('message', (e: MessageEvent<unknown>) => {

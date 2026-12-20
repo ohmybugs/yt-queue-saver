@@ -33,6 +33,11 @@ export interface RestoreRequest {
   restore: string;
 }
 
+/** Content script → service worker: open the popup. */
+export interface ManageRequest {
+  manage: true;
+}
+
 export const STORAGE_KEY = 'queues';
 export const VIDEO_ID = /^[\w-]{11}$/;
 const MAX_QUEUES = 5;

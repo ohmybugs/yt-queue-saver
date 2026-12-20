@@ -10,5 +10,7 @@
   "videos": {"message": "$COUNT$ video", "placeholders": {"count": {"content": "$1"}}},
   "oneVideo": {"message": "1 video"},
   "empty": {"message": "Nessuna coda salvata. Aggiungi video alla coda su YouTube e compariranno qui."},
+  "restoreQueue": {"message": "Ripristina coda"},
+  "manageQueues": {"message": "Gestisci code salvate"},
   "savedQueues": {"message": "Code salvate"}
 }

@@ -1,5 +1,5 @@
 import { loadQueues, STORAGE_KEY, type RestoreRequest, type SavedQueue } from './queue.ts';
-import { t, videoCount } from './i18n.ts';
+import { queueMeta, t } from './i18n.ts';
 
 const SHOWN_TITLES = 3;
 
@@ -35,8 +35,7 @@ async function restore(queue: SavedQueue): Promise<void> {
 
 function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFragment {
   const row = template.content.cloneNode(true) as DocumentFragment;
-  const when = new Date(queue.savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-  find(row, '.meta').textContent = `${videoCount(queue.items.length)} · ${when}`;
+  find(row, '.meta').textContent = queueMeta(queue.items.length, queue.savedAt);
   const titles = find(row, '.titles');
   for (const item of queue.items.slice(queue.current, queue.current + SHOWN_TITLES)) {
     const li = document.createElement('li');

@@ -10,5 +10,7 @@
   "videos": {"message": "$COUNT$ videos", "placeholders": {"count": {"content": "$1"}}},
   "oneVideo": {"message": "1 video"},
   "empty": {"message": "No saved queues yet. Add videos to the queue on YouTube and they'll show up here."},
+  "restoreQueue": {"message": "Restore queue"},
+  "manageQueues": {"message": "Manage saved queues"},
   "savedQueues": {"message": "Saved queues"}
 }
