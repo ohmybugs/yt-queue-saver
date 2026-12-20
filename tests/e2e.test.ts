@@ -126,3 +126,21 @@ test('the in-page button restores the latest queue on another video', { timeout:
     await waitForQueueLength(page, 5);
     assert.deepEqual(await playerQueue(page), [OTHER, PLAYING, ...QUEUED]);
   }));
+
+test('a queue is restored from its first video, watched ones included', { timeout: 150_000 }, () =>
+  withBrowser(async (page, context) => {
+    await open(page, `https://www.youtube.com/watch?v=${PLAYING}`);
+    await page.evaluate(ids => window.postMessage({ yqs: 'restore', ids }, location.origin), QUEUED);
+    await waitForQueueLength(page, 4);
+    await page.evaluate(() => (document.querySelector('#movie_player') as Element & { nextVideo(): void }).nextVideo());
+    await page.waitForURL(new RegExp(`v=${QUEUED[0]}`));
+    await page.waitForTimeout(3000);
+    const [saved] = await savedQueues(context);
+    assert.equal(saved?.current, 1);
+
+    // Same link the popup opens for "From the start".
+    await open(page, `https://www.youtube.com/watch?v=${QUEUED[1]}#yqs=${saved.id}&all`);
+    await page.waitForURL(new RegExp(`v=${PLAYING}`));
+    await waitForQueueLength(page, 4);
+    assert.deepEqual(await playerQueue(page), [PLAYING, ...QUEUED]);
+  }));
