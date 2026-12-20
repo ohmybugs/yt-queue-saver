@@ -16,9 +16,9 @@ const ARROW_ICON = 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z';
 // Colors from YouTube's chip and menu theme variables, fallbacks are its light theme.
 const CSS = `
   :host { display: flex; align-items: center; flex: none; margin-right: 8px; }
-  .split { display: flex; height: 36px; border-radius: 18px; overflow: hidden; }
+  .split { display: flex; height: 40px; border-radius: 20px; overflow: hidden; }
   button {
-    display: flex; align-items: center; gap: 6px; height: 36px; margin: 0;
+    display: flex; align-items: center; gap: 6px; height: 40px; margin: 0;
     border: 0; cursor: pointer; color: var(--yt-sys-color-baseline--text-primary, #0f0f0f);
     background: var(--yt-sys-color-baseline--additive-background, rgb(0 0 0 / 0.05));
     font: 500 14px/20px "Roboto", "Arial", sans-serif;
@@ -28,10 +28,10 @@ const CSS = `
     background: var(--yt-sys-color-baseline--button-chip-background-hover, rgb(0 0 0 / 0.1));
   }
   button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-  .main { padding: 0 8px 0 12px; }
-  .more { padding: 0 6px; position: relative; }
+  .main { padding: 0 10px 0 14px; }
+  .more { padding: 0 8px; position: relative; }
   .more::before {
-    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px;
+    content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px;
     background: var(--yt-sys-color-baseline--outline, rgb(0 0 0 / 0.1));
   }
   svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
