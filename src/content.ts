@@ -45,12 +45,10 @@ function fromPage(id: string): QueueItem | null {
       channel: row.querySelector('#byline')?.textContent.trim() ?? '',
     };
   }
-  for (const a of document.querySelectorAll<HTMLAnchorElement>(link)) {
-    const title = (a.title || a.textContent).trim();
-    // Thumbnail links only hold the duration.
-    if (title && !/^[\d:\s]+$/.test(title)) return { id, title, channel: '' };
-  }
-  return null;
+  // Only video titles: other links to a video are chapters or description links.
+  const title = document.querySelector<HTMLAnchorElement>(`h3 ${link}, a#video-title-link${link.slice(1)}`);
+  const text = (title?.title || title?.textContent || '').trim();
+  return text ? { id, title: text, channel: '' } : null;
 }
 
 function onLiveQueue(queue: LiveQueue | null): void {
