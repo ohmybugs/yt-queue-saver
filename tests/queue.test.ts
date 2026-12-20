@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  idsToRestore, isNewQueue, lostQueueFor, toSavedQueue, upsertQueue, type SavedQueue,
+  dayGroup, idsToRestore, isNewQueue, lostQueueFor, toSavedQueue, upsertQueue, type SavedQueue,
 } from '../src/queue.ts';
 
 const queue = (id: string, ids: string[], current = 0, extra: Partial<SavedQueue> = {}): SavedQueue => ({
@@ -62,4 +62,13 @@ test('every locale has the same messages', () => {
     readFileSync(new URL(`../_locales/${locale}/messages.json`, import.meta.url), 'utf8'),
   ) as object).sort();
   assert.deepEqual(keys('it'), keys('en'));
+});
+
+test('groups saved queues by calendar day', () => {
+  const now = new Date(2026, 11, 20, 0, 30).getTime();
+  const at = (d: number, h: number): number => new Date(2026, 11, d, h).getTime();
+  assert.equal(dayGroup(at(20, 0), now), 'today');
+  assert.equal(dayGroup(at(19, 23), now), 'yesterday');
+  assert.equal(dayGroup(at(14, 12), now), 'thisWeek');
+  assert.equal(dayGroup(at(13, 12), now), 'older');
 });

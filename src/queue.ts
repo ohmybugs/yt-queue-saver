@@ -45,6 +45,19 @@ export const VIDEO_ID = /^[\w-]{11}$/;
 const MAX_QUEUES = 5;
 const BANNER_MAX_AGE = 24 * 60 * 60 * 1000;
 
+export type DayGroup = 'today' | 'yesterday' | 'thisWeek' | 'older';
+
+// Calendar days in local time, so "yesterday" starts at midnight.
+const dayNumber = (ms: number): number => {
+  const d = new Date(ms);
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+};
+
+export function dayGroup(savedAt: number, now: number): DayGroup {
+  const days = dayNumber(now) - dayNumber(savedAt);
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 7 ? 'thisWeek' : 'older';
+}
+
 const sameVideos = (a: SavedQueue, b: SavedQueue): boolean =>
   a.items.length === b.items.length && a.items.every((item, i) => item.id === b.items[i]?.id);
 

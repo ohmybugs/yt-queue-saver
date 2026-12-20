@@ -1,5 +1,5 @@
 import {
-  loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type RestoreRequest, type SavedQueue, type Settings,
+  dayGroup, loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type RestoreRequest, type SavedQueue, type Settings,
 } from './queue.ts';
 import { queueMeta, t } from './i18n.ts';
 
@@ -125,11 +125,26 @@ function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFra
   return row;
 }
 
+function groupHeader(text: string): HTMLLIElement {
+  const li = document.createElement('li');
+  li.className = 'group';
+  li.textContent = text;
+  return li;
+}
+
 async function render(): Promise<void> {
   const queues = await loadQueues();
   const list = find<HTMLUListElement>(document, '#queues');
   const template = find<HTMLTemplateElement>(document, '#queue');
-  list.replaceChildren(...queues.map(q => queueRow(template, q)));
+  const now = Date.now();
+  let group = '';
+  list.replaceChildren(...queues.flatMap(q => {
+    const day = dayGroup(q.savedAt, now);
+    const rows: Node[] = [queueRow(template, q)];
+    if (day !== group) rows.unshift(groupHeader(t(day)));
+    group = day;
+    return rows;
+  }));
   const empty = find<HTMLParagraphElement>(document, '#empty');
   empty.textContent = t('empty');
   empty.hidden = queues.length > 0;

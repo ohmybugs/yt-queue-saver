@@ -17,5 +17,9 @@
   "moreActions": {"message": "More actions"},
   "deleted": {"message": "Queue deleted"},
   "undo": {"message": "Undo"},
+  "today": {"message": "Today"},
+  "yesterday": {"message": "Yesterday"},
+  "thisWeek": {"message": "This week"},
+  "older": {"message": "Older"},
   "savedQueues": {"message": "Saved queues"}
 }

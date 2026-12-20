@@ -89,6 +89,14 @@ button:focus-visible {
   outline-offset: -2px;
 }
 
+.group {
+  padding: 12px 16px 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
 .queue {
   display: flex;
   align-items: center;

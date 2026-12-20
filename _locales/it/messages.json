@@ -17,5 +17,9 @@
   "moreActions": {"message": "Altre azioni"},
   "deleted": {"message": "Coda eliminata"},
   "undo": {"message": "Annulla"},
+  "today": {"message": "Oggi"},
+  "yesterday": {"message": "Ieri"},
+  "thisWeek": {"message": "Questa settimana"},
+  "older": {"message": "Meno recenti"},
   "savedQueues": {"message": "Code salvate"}
 }
