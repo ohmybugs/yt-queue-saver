@@ -11,6 +11,8 @@ export interface SavedQueue {
   items: QueueItem[];
   savedAt: number;
   dismissed?: boolean;
+  /** Kept past the saved queues limit. */
+  pinned?: boolean;
 }
 
 /** The queue as YouTube's player reports it. */
@@ -33,6 +35,11 @@ export interface RestoreRequest {
   restore: string;
   /** Also re-add the videos watched before the one that was playing. */
   fromStart?: boolean;
+}
+
+/** Popup → content script: which saved queue plays in the tab, if any. */
+export interface PlayingRequest {
+  playing: true;
 }
 
 /** Content script → service worker: open the popup. */
@@ -61,9 +68,14 @@ export function dayGroup(savedAt: number, now: number): DayGroup {
 const sameVideos = (a: SavedQueue, b: SavedQueue): boolean =>
   a.items.length === b.items.length && a.items.every((item, i) => item.id === b.items[i]?.id);
 
-// A copy with the same videos is a queue already restored: keep only the newest.
+// A copy with the same videos is a queue already restored: keep only the
+// newest, pinned if the copy was. Pinned queues don't count for the limit.
 export function upsertQueue(queues: SavedQueue[], queue: SavedQueue): SavedQueue[] {
-  return [queue, ...queues.filter(q => q.id !== queue.id && !sameVideos(q, queue))].slice(0, MAX_QUEUES);
+  const replaced = queues.filter(q => q.id === queue.id || sameVideos(q, queue));
+  const saved = replaced.some(q => q.pinned) ? { ...queue, pinned: true } : queue;
+  let unpinned = saved.pinned ? 0 : 1;
+  const rest = queues.filter(q => !replaced.includes(q) && (q.pinned || ++unpinned <= MAX_QUEUES));
+  return [saved, ...rest];
 }
 
 // The playing video stays where it is: only what came after it is re-added.

@@ -1,7 +1,7 @@
 import {
   idsToRestore, isNewQueue, isPageMessage, loadQueues, lostQueueFor, STORAGE_KEY, toSavedQueue,
   upsertQueue, VIDEO_ID, type LiveQueue, type PageMessage, type QueueItem, type RestoreRequest,
-  loadSettings, type ManageRequest, type SavedQueue,
+  loadSettings, type ManageRequest, type PlayingRequest, type SavedQueue,
 } from './queue.ts';
 import { t, videoCount } from './i18n.ts';
 import { restoreButton } from './restore-button.ts';
@@ -238,7 +238,14 @@ window.addEventListener('message', (e: MessageEvent<unknown>) => {
   if (e.source === window && isPageMessage(e.data) && e.data.yqs === 'queue') onLiveQueue(e.data.queue);
 });
 
-chrome.runtime.onMessage.addListener((msg: unknown, _sender, reply: (ok: boolean) => void) => {
+const isPlayingRequest = (msg: unknown): msg is PlayingRequest =>
+  typeof msg === 'object' && msg !== null && (msg as PlayingRequest).playing === true;
+
+chrome.runtime.onMessage.addListener((msg: unknown, _sender, reply: (answer: boolean | string | null) => void) => {
+  if (isPlayingRequest(msg)) {
+    reply(live ? liveKey : null);
+    return false;
+  }
   if (!isRestoreRequest(msg)) return false;
   void loadQueues()
     .then(queues => {

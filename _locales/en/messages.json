@@ -24,5 +24,9 @@
   "showVideos": {"message": "Show videos"},
   "settings": {"message": "Settings"},
   "back": {"message": "Back"},
+  "pinned": {"message": "Pinned"},
+  "pin": {"message": "Pin"},
+  "unpin": {"message": "Unpin"},
+  "nowPlaying": {"message": "Now playing"},
   "savedQueues": {"message": "Saved queues"}
 }

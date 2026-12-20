@@ -1,5 +1,5 @@
 import {
-  dayGroup, loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type RestoreRequest, type SavedQueue, type Settings,
+  dayGroup, loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type PlayingRequest, type RestoreRequest, type SavedQueue, type Settings,
 } from './queue.ts';
 import { queueMeta, t } from './i18n.ts';
 
@@ -8,6 +8,31 @@ function find<T extends Element = HTMLElement>(root: ParentNode, selector: strin
   if (!el) throw new Error(`Missing ${selector}`);
   return el;
 }
+
+async function setPinned(id: string, pinned: boolean): Promise<void> {
+  const queues = await loadQueues();
+  const updated = queues.map(q => {
+    if (q.id !== id) return q;
+    const { pinned: _, ...rest } = q;
+    return pinned ? { ...rest, pinned } : rest;
+  });
+  await chrome.storage.local.set({ [STORAGE_KEY]: updated });
+  await render();
+}
+
+// The queue playing in the active tab: restoring it would only duplicate it.
+async function playingQueue(): Promise<string | null> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id === undefined || !tab.url?.startsWith('https://www.youtube.com/')) return null;
+  const request: PlayingRequest = { playing: true };
+  try {
+    const id: unknown = await chrome.tabs.sendMessage(tab.id, request);
+    return typeof id === 'string' ? id : null;
+  } catch {
+    return null;
+  }
+}
+const playing = playingQueue();
 
 const snackbar = find(document, '#snackbar');
 const undo = find<HTMLButtonElement>(snackbar, '[data-action="undo"]');
@@ -62,6 +87,7 @@ async function restore(queue: SavedQueue, fromStart: boolean): Promise<void> {
 const menu = find(document, '#menu');
 const restoreAll = find<HTMLButtonElement>(menu, '[data-action="restore-all"]');
 const del = find<HTMLButtonElement>(menu, '[data-action="delete"]');
+const pin = find<HTMLButtonElement>(menu, '[data-action="pin"]');
 let menuQueue: SavedQueue | null = null;
 let menuAnchor: HTMLButtonElement | null = null;
 
@@ -77,6 +103,7 @@ function openMenu(anchor: HTMLButtonElement, queue: SavedQueue): void {
   menuAnchor = anchor;
   anchor.setAttribute('aria-expanded', 'true');
   restoreAll.hidden = queue.current === 0;
+  pin.textContent = t(queue.pinned ? 'unpin' : 'pin');
   menu.hidden = false;
   // Below the button, or above it when the popup has no room left.
   const rect = anchor.getBoundingClientRect();
@@ -88,6 +115,11 @@ function openMenu(anchor: HTMLButtonElement, queue: SavedQueue): void {
 
 restoreAll.addEventListener('click', () => {
   if (menuQueue) void restore(menuQueue, true);
+});
+pin.addEventListener('click', () => {
+  const queue = menuQueue;
+  closeMenu();
+  if (queue) void setPinned(queue.id, !queue.pinned);
 });
 del.addEventListener('click', () => {
   const queue = menuQueue;
@@ -110,13 +142,15 @@ menu.addEventListener('keydown', e => {
   }
 });
 
-function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFragment {
+function queueRow(template: HTMLTemplateElement, queue: SavedQueue, isPlaying: boolean): DocumentFragment {
   const row = template.content.cloneNode(true) as DocumentFragment;
   const playing = queue.items[queue.current] ?? queue.items[0];
   const title = playing ? playing.title || playing.id : '';
   find(row, '.title').textContent = title;
-  find(row, '.meta').textContent = queueMeta(queue);
+  const meta = queueMeta(queue, !queue.pinned);
+  find(row, '.meta').textContent = isPlaying ? `${t('nowPlaying')} · ${meta}` : meta;
   const res = find<HTMLButtonElement>(row, '[data-action="restore"]');
+  res.disabled = isPlaying;
   res.title = `${t('restore')}: ${title}`;
   res.addEventListener('click', () => void restore(queue, false));
   const preview = find<HTMLOListElement>(row, '.preview');
@@ -154,10 +188,12 @@ async function render(): Promise<void> {
   const list = find<HTMLUListElement>(document, '#queues');
   const template = find<HTMLTemplateElement>(document, '#queue');
   const now = Date.now();
+  const playingId = await playing;
   let group = '';
-  list.replaceChildren(...queues.flatMap(q => {
-    const day = dayGroup(q.savedAt, now);
-    const rows: Node[] = [queueRow(template, q)];
+  const sorted = [...queues.filter(q => q.pinned), ...queues.filter(q => !q.pinned)];
+  list.replaceChildren(...sorted.flatMap(q => {
+    const day = q.pinned ? 'pinned' : dayGroup(q.savedAt, now);
+    const rows: Node[] = [queueRow(template, q, q.id === playingId)];
     if (day !== group) rows.unshift(groupHeader(t(day)));
     group = day;
     return rows;

@@ -24,5 +24,9 @@
   "showVideos": {"message": "Mostra video"},
   "settings": {"message": "Impostazioni"},
   "back": {"message": "Indietro"},
+  "pinned": {"message": "Fissate"},
+  "pin": {"message": "Fissa"},
+  "unpin": {"message": "Non fissare più"},
+  "nowPlaying": {"message": "In riproduzione"},
   "savedQueues": {"message": "Code salvate"}
 }

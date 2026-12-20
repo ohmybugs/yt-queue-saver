@@ -16,8 +16,11 @@ const FORMATS: Record<ReturnType<typeof dayGroup>, Intl.DateTimeFormatOptions> =
 };
 
 // Position of the playing video, as YouTube's queue panel shows it, and a
-// time as short as its day group allows.
-export const queueMeta = (queue: SavedQueue, now = Date.now()): string => {
-  const when = new Date(queue.savedAt).toLocaleString(undefined, FORMATS[dayGroup(queue.savedAt, now)]);
+// time as short as its day group allows. Outside a day group, from yesterday
+// on the time needs its date.
+export const queueMeta = (queue: SavedQueue, inDayGroup = true, now = Date.now()): string => {
+  const day = dayGroup(queue.savedAt, now);
+  const format = inDayGroup || day === 'today' ? FORMATS[day] : { ...FORMATS.older, hour: 'numeric', minute: '2-digit' } as const;
+  const when = new Date(queue.savedAt).toLocaleString(undefined, format);
   return `${queue.current + 1}/${queue.items.length} · ${when}`;
 };

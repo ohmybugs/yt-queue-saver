@@ -19,6 +19,12 @@ test('upsert replaces by id, puts newest first and keeps five', () => {
   assert.equal(upsertQueue(old, queue('q6', ['c'])).length, 5);
 });
 
+test('upsert keeps pinned queues past the limit and their pin', () => {
+  const old = [queue('p', ['a'], 0, { pinned: true }), ...[1, 2, 3, 4, 5].map(n => queue(`q${n}`, [`v${n}`]))];
+  assert.deepEqual(upsertQueue(old, queue('new', ['z'])).map(q => q.id), ['new', 'p', 'q1', 'q2', 'q3', 'q4']);
+  assert.equal(upsertQueue(old, queue('p', ['a', 'b'])).find(q => q.id === 'p')?.pinned, true);
+});
+
 test('upsert drops an older copy with the same videos', () => {
   const old = [queue('q1', ['a', 'b'], 1), queue('q2', ['a'])];
   assert.deepEqual(upsertQueue(old, queue('q3', ['a', 'b'], 0)).map(q => q.id), ['q3', 'q2']);

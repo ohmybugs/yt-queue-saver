@@ -172,7 +172,11 @@ section[hidden] {
   padding: 8px 4px 8px 16px;
 }
 
-.row:hover,
+.row:disabled {
+  cursor: default;
+}
+
+.row:not(:disabled):hover,
 .icon:hover,
 [role="menuitem"]:hover {
   background: var(--tonal-bg);
