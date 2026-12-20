@@ -4,6 +4,10 @@ Chrome extension that keeps your YouTube queue across reloads and closed tabs,
 and recreates it as a real YouTube queue, not a playlist. Data stays in
 `chrome.storage.local`; the only permission is `storage` on youtube.com.
 
+> **Beta.** It works day to day, but YouTube changes often and some cases
+> may still need fixes. If something breaks, please
+> [open an issue](https://github.com/ohmybugs/yt-queue-saver/issues).
+
 ## Install
 
 Download `yt-queue-saver.zip` from the latest
@@ -27,5 +31,11 @@ npm run typecheck
 npm test           # unit tests
 npm run test:e2e   # real YouTube in headless Chrome, HEADED=1 to watch
 ```
+
+## Chrome Web Store
+
+The listing texts, permission justifications and privacy policy are in
+[`store/`](store) and [PRIVACY.md](PRIVACY.md). `npm run store:images`
+renders the screenshots and the promo tile into `store/images`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
