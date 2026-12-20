@@ -1,7 +1,37 @@
-// Runs in the page world: YouTube's own command handler only listens here.
-import { isPageMessage, VIDEO_ID, type PageMessage } from './queue.ts';
+// Runs in the page world: the player API and YouTube's command handler
+// are only reachable from here.
+import { isPageMessage, VIDEO_ID, type LiveQueue, type PageMessage } from './queue.ts';
 
-const ITEM = 'ytd-playlist-panel-video-renderer';
+interface Player extends HTMLElement {
+  getPlaylist(): string[] | null;
+  getPlaylistId(): string | null;
+  getPlaylistIndex(): number;
+  getVideoData(): { video_id?: string; title?: string; author?: string };
+}
+
+const player = (): Player | null => {
+  const el = document.querySelector<Player>('#movie_player');
+  return el && typeof el.getPlaylist === 'function' ? el : null;
+};
+
+const send = (message: PageMessage): void => window.postMessage(message, location.origin);
+
+function readQueue(): LiveQueue | null {
+  const p = player();
+  const ids = p?.getPlaylist() ?? [];
+  if (!p || !ids.length) return null;
+  // A queue has no list id until its panel opens, then a TLPQ one.
+  // Any other id is a playlist or a mix.
+  const listId = p.getPlaylistId();
+  if (listId !== null && !listId.startsWith('TLPQ')) return null;
+  const video = p.getVideoData();
+  return {
+    ids,
+    current: Math.max(0, p.getPlaylistIndex()),
+    title: video.title ?? '',
+    channel: video.author ?? '',
+  };
+}
 
 const queueCommand = (id: string) => ({
   signalServiceEndpoint: {
@@ -21,9 +51,7 @@ const queueCommand = (id: string) => ({
   },
 });
 
-const queuedCount = (): number => Math.max(0, ...[...document.querySelectorAll('ytd-playlist-panel-renderer')]
-  .filter(p => p.querySelector(`${ITEM} a[href*="list=TLPQ"]`))
-  .map(p => p.querySelectorAll(ITEM).length));
+const queuedCount = (): number => player()?.getPlaylist()?.length ?? 0;
 
 const until = (check: () => boolean, ms: number): Promise<boolean> => new Promise(resolve => {
   const start = Date.now();
@@ -55,6 +83,14 @@ window.addEventListener('message', async (e: MessageEvent<unknown>) => {
   if (e.source !== window || !isPageMessage(e.data) || e.data.yqs !== 'restore') return;
   const ids = Array.isArray(e.data.ids) ? e.data.ids.filter(id => VIDEO_ID.test(id)) : [];
   const ok = ids.length > 0 && await addToQueue(ids);
-  const reply: PageMessage = { yqs: 'restored', ok };
-  window.postMessage(reply, location.origin);
+  send({ yqs: 'restored', ok });
 });
+
+let last = '';
+setInterval(() => {
+  const queue = readQueue();
+  const signature = JSON.stringify(queue);
+  if (signature === last) return;
+  last = signature;
+  send({ yqs: 'queue', queue });
+}, 1000);

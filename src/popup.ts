@@ -40,8 +40,8 @@ function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFra
   const titles = find(row, '.titles');
   for (const item of queue.items.slice(queue.current, queue.current + SHOWN_TITLES)) {
     const li = document.createElement('li');
-    li.textContent = item.title;
-    li.title = `${item.title} — ${item.channel}`;
+    li.textContent = item.title || item.id;
+    li.title = [item.title, item.channel].filter(Boolean).join(' — ');
     titles.append(li);
   }
   const del = find<HTMLButtonElement>(row, '[data-action="delete"]');

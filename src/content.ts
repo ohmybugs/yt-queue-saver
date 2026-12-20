@@ -1,6 +1,7 @@
 import {
-  idsToRestore, isPageMessage, loadQueues, lostQueueFor, STORAGE_KEY, upsertQueue,
-  type PageMessage, type QueueItem, type RestoreRequest, type SavedQueue,
+  idsToRestore, isNewQueue, isPageMessage, loadQueues, lostQueueFor, STORAGE_KEY, toSavedQueue,
+  upsertQueue, VIDEO_ID, type LiveQueue, type PageMessage, type QueueItem, type RestoreRequest,
+  type SavedQueue,
 } from './queue.ts';
 import { t, videoCount } from './i18n.ts';
 
@@ -19,8 +20,11 @@ interface Toast {
 }
 
 let chain: Promise<void> = Promise.resolve();
-let lastSaved = '';
 let restoring = false;
+let live: LiveQueue | null = null;
+let liveKey = crypto.randomUUID();
+// Kept when the queue empties, to tell a new queue from the same one.
+let lastIds: string[] = [];
 
 // Serialized so the saver and a restore never overwrite each other's writes.
 const update = (fn: (queues: SavedQueue[]) => SavedQueue[]): Promise<void> =>
@@ -30,37 +34,36 @@ const update = (fn: (queues: SavedQueue[]) => SavedQueue[]): Promise<void> =>
 
 const playingId = (): string | null => new URL(location.href).searchParams.get('v');
 
-function readLiveQueue(): Omit<SavedQueue, 'savedAt'> | null {
-  for (const panel of document.querySelectorAll('ytd-playlist-panel-renderer')) {
-    const rows = [...panel.querySelectorAll(ITEM)];
-    const parsed = rows.map(row => {
-      const href = row.querySelector<HTMLAnchorElement>('a#wc-endpoint')?.href ?? '/';
-      const url = new URL(href, location.origin);
-      return {
-        list: url.searchParams.get('list'),
-        id: url.searchParams.get('v'),
-        title: row.querySelector('#video-title')?.textContent.trim() ?? '',
-        channel: row.querySelector('#byline')?.textContent.trim() ?? '',
-      };
-    });
-    const id = parsed[0]?.list;
-    if (!id?.startsWith('TLPQ')) continue;
+function fromPage(id: string): QueueItem | null {
+  const link = `a[href*="v=${id}"]`;
+  const row = document.querySelector(`${ITEM} ${link}`)?.closest(ITEM);
+  if (row) {
     return {
       id,
-      current: Math.max(0, rows.findIndex(r => r.hasAttribute('selected'))),
-      items: parsed.flatMap(({ id, title, channel }): QueueItem[] => (id ? [{ id, title, channel }] : [])),
+      title: row.querySelector('#video-title')?.textContent.trim() ?? '',
+      channel: row.querySelector('#byline')?.textContent.trim() ?? '',
     };
+  }
+  for (const a of document.querySelectorAll<HTMLAnchorElement>(link)) {
+    const title = (a.title || a.textContent).trim();
+    // Thumbnail links only hold the duration.
+    if (title && !/^[\d:\s]+$/.test(title)) return { id, title, channel: '' };
   }
   return null;
 }
 
-function saveLiveQueue(): void {
-  const queue = readLiveQueue();
-  if (!queue?.items.length) return;
-  const signature = JSON.stringify(queue);
-  if (signature === lastSaved) return;
-  lastSaved = signature;
-  void update(queues => upsertQueue(queues, { ...queue, savedAt: Date.now() }));
+function onLiveQueue(queue: LiveQueue | null): void {
+  const ids = queue?.ids.filter(id => VIDEO_ID.test(id)) ?? [];
+  if (!queue || !ids.length) {
+    live = null;
+    return;
+  }
+  if (isNewQueue(lastIds, ids)) liveKey = crypto.randomUUID();
+  lastIds = ids;
+  live = { ...queue, ids };
+  const current = live;
+  const key = liveKey;
+  void update(queues => upsertQueue(queues, toSavedQueue(current, key, queues, fromPage, Date.now())));
 }
 
 function askPageToRestore(ids: string[]): Promise<boolean> {
@@ -152,7 +155,7 @@ function showToast(toast: Toast | null): void {
 
 async function offerRestore(): Promise<void> {
   const playing = playingId();
-  if (restoring || readLiveQueue() || !playing) return;
+  if (restoring || live || !playing) return;
   const queues = await loadQueues();
   const restoreId = new URLSearchParams(location.hash.slice(1)).get('yqs');
   if (restoreId) {
@@ -188,7 +191,9 @@ const isRestoreRequest = (msg: unknown): msg is RestoreRequest =>
 const checkSoon = (): void => void setTimeout(() => void offerRestore(), 3000);
 document.addEventListener('yt-navigate-finish', checkSoon);
 checkSoon();
-setInterval(saveLiveQueue, 1000);
+window.addEventListener('message', (e: MessageEvent<unknown>) => {
+  if (e.source === window && isPageMessage(e.data) && e.data.yqs === 'queue') onLiveQueue(e.data.queue);
+});
 
 chrome.runtime.onMessage.addListener((msg: unknown, _sender, reply: (ok: boolean) => void) => {
   if (!isRestoreRequest(msg)) return false;

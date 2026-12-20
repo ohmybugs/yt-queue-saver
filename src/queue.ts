@@ -5,7 +5,7 @@ export interface QueueItem {
 }
 
 export interface SavedQueue {
-  /** YouTube's queue playlist id, always starting with TLPQ. */
+  /** Our own key: YouTube gives a queue no id until its panel is opened. */
   id: string;
   current: number;
   items: QueueItem[];
@@ -13,8 +13,18 @@ export interface SavedQueue {
   dismissed?: boolean;
 }
 
+/** The queue as YouTube's player reports it. */
+export interface LiveQueue {
+  ids: string[];
+  current: number;
+  /** Title and channel of the playing video, the only ones the player knows. */
+  title: string;
+  channel: string;
+}
+
 /** Content script ⇄ page world messages, sent with window.postMessage. */
 export type PageMessage =
+  | { yqs: 'queue'; queue: LiveQueue | null }
   | { yqs: 'restore'; ids: string[] }
   | { yqs: 'restored'; ok: boolean };
 
@@ -50,6 +60,27 @@ export function lostQueueFor(
     && q.items.some(i => i.id === playingId)
     && idsToRestore(q, playingId).length > 0);
 }
+
+// The player only names the playing video: the rest come from the page,
+// then from earlier saves.
+export function toSavedQueue(
+  live: LiveQueue,
+  id: string,
+  saved: SavedQueue[],
+  fromPage: (videoId: string) => QueueItem | null,
+  now: number,
+): SavedQueue {
+  const known = new Map([...saved].reverse().flatMap(q => q.items).map(i => [i.id, i]));
+  const items = live.ids.map((videoId, i): QueueItem => {
+    if (i === live.current && live.title) return { id: videoId, title: live.title, channel: live.channel };
+    return fromPage(videoId) ?? known.get(videoId) ?? { id: videoId, title: '', channel: '' };
+  });
+  return { id, current: live.current, items, savedAt: now };
+}
+
+// A queue sharing no video with the previous one is a new queue, not an edit.
+export const isNewQueue = (previous: string[], next: string[]): boolean =>
+  previous.length > 0 && !next.some(id => previous.includes(id));
 
 export function isPageMessage(data: unknown): data is PageMessage {
   return typeof data === 'object' && data !== null && 'yqs' in data;

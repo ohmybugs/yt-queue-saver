@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { idsToRestore, lostQueueFor, upsertQueue, type SavedQueue } from '../src/queue.ts';
+import {
+  idsToRestore, isNewQueue, lostQueueFor, toSavedQueue, upsertQueue, type SavedQueue,
+} from '../src/queue.ts';
 
 const queue = (id: string, ids: string[], current = 0, extra: Partial<SavedQueue> = {}): SavedQueue => ({
   id,
@@ -32,6 +34,22 @@ test('offers only recent, undismissed queues containing the playing video', () =
   assert.equal(lostQueueFor([fresh], 'b', now), undefined);
   assert.equal(lostQueueFor([{ ...fresh, dismissed: true }], 'a', now), undefined);
   assert.equal(lostQueueFor([fresh], 'a', now + 25 * 3600 * 1000), undefined);
+});
+
+test('names the playing video from the player, others from the page, then earlier saves', () => {
+  const live = { ids: ['a', 'b', 'c', 'd'], current: 0, title: 'A', channel: 'Ch' };
+  const older = queue('old', ['c']);
+  const page = (id: string) => (id === 'b' ? { id, title: 'B', channel: '' } : null);
+  const saved = toSavedQueue(live, 'k', [older], page, 5);
+  assert.deepEqual(saved.items.map(i => i.title), ['A', 'B', 'c', '']);
+  assert.equal(saved.id, 'k');
+  assert.equal(saved.savedAt, 5);
+});
+
+test('a queue is new only when it shares no video with the previous one', () => {
+  assert.equal(isNewQueue([], ['a']), false);
+  assert.equal(isNewQueue(['a', 'b'], ['b', 'c']), false);
+  assert.equal(isNewQueue(['a', 'b'], ['c']), true);
 });
 
 test('every locale has the same messages', () => {
