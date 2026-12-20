@@ -21,5 +21,6 @@
   "yesterday": {"message": "Yesterday"},
   "thisWeek": {"message": "This week"},
   "older": {"message": "Older"},
+  "showVideos": {"message": "Show videos"},
   "savedQueues": {"message": "Saved queues"}
 }

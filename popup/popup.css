@@ -99,7 +99,58 @@ button:focus-visible {
 
 .queue {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+}
+
+.expand {
+  margin-right: 0;
+}
+
+.expand svg {
+  transition: transform 0.2s;
+}
+
+.expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* Like YouTube's queue panel: watched videos dimmed, the playing one marked. */
+.preview {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0 16px;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.preview[hidden] {
+  display: none;
+}
+
+.preview li {
+  position: relative;
+  padding-left: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.preview .watched {
+  opacity: 0.6;
+}
+
+.preview [aria-current] {
+  color: var(--text);
+}
+
+.preview [aria-current]::before {
+  content: "▶";
+  position: absolute;
+  left: 0;
+  font-size: 9px;
 }
 
 .row {
@@ -251,5 +302,5 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [role="switch"]::after { transition: none; }
+  [role="switch"]::after, .expand svg { transition: none; }
 }

@@ -119,6 +119,23 @@ function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFra
   const res = find<HTMLButtonElement>(row, '[data-action="restore"]');
   res.title = `${t('restore')}: ${title}`;
   res.addEventListener('click', () => void restore(queue, false));
+  const preview = find<HTMLOListElement>(row, '.preview');
+  preview.id = `preview-${queue.id}`;
+  preview.replaceChildren(...queue.items.map((item, i) => {
+    const li = document.createElement('li');
+    li.textContent = item.title || item.id;
+    li.title = [item.title, item.channel].filter(Boolean).join(' — ');
+    if (i < queue.current) li.className = 'watched';
+    if (i === queue.current) li.setAttribute('aria-current', 'true');
+    return li;
+  }));
+  const expand = find<HTMLButtonElement>(row, '[data-action="preview"]');
+  expand.setAttribute('aria-label', t('showVideos'));
+  expand.setAttribute('aria-controls', preview.id);
+  expand.addEventListener('click', () => {
+    preview.hidden = !preview.hidden;
+    expand.setAttribute('aria-expanded', String(!preview.hidden));
+  });
   const more = find<HTMLButtonElement>(row, '[data-action="menu"]');
   more.setAttribute('aria-label', t('moreActions'));
   more.addEventListener('click', () => (menu.hidden ? openMenu(more, queue) : closeMenu()));
