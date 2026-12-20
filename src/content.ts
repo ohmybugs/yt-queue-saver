@@ -99,8 +99,8 @@ const TOAST_CSS = `
     display: flex; align-items: center; gap: 8px;
     min-height: 48px; max-width: 480px; box-sizing: border-box;
     padding: 6px 8px 6px 16px; border-radius: 8px;
-    background: var(--yt-spec-inverted-background, #0f0f0f);
-    color: var(--yt-spec-text-primary-inverse, #fff);
+    background: var(--yt-sys-color-baseline--inverted-background, #0f0f0f);
+    color: var(--yt-sys-color-baseline--text-primary-inverse, #fff);
     font: 400 14px/20px "Roboto", "Arial", sans-serif;
     box-shadow: 0 4px 32px rgb(0 0 0 / 0.1);
     animation: rise 0.2s cubic-bezier(0.05, 0, 0, 1);
@@ -110,7 +110,7 @@ const TOAST_CSS = `
   button {
     height: 36px; padding: 0 16px; border: 0; border-radius: 18px;
     background: transparent; cursor: pointer;
-    color: var(--yt-spec-call-to-action-inverse, #3ea6ff);
+    color: var(--yt-sys-color-baseline--call-to-action-inverse, #3ea6ff);
     font: 500 14px/36px "Roboto", "Arial", sans-serif;
   }
   button:hover { background: rgb(255 255 255 / 0.1); }
