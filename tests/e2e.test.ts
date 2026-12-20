@@ -11,6 +11,7 @@ import type { SavedQueue } from '../src/queue.ts';
 const EXTENSION = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 // Long-lived public videos, unlikely to be taken down.
 const [PLAYING, ...QUEUED] = ['jNQXAC9IVRw', 'dQw4w9WgXcQ', 'kJQP7kiw5Fk', '9bZkp7q19f0'];
+const OTHER = 'M7lc1UVf-VE';
 
 // Chrome derives an unpacked extension's id from its path.
 const extensionId = createHash('sha256').update(EXTENSION).digest('hex').slice(0, 32)
@@ -111,4 +112,17 @@ test('a queue started from search, in the closed miniplayer, is saved', { timeou
 
     const [saved] = await savedQueues(context);
     assert.deepEqual(saved?.items.map(i => i.id), await playerQueue(page));
+  }));
+
+test('the in-page button restores the latest queue on another video', { timeout: 120_000 }, () =>
+  withBrowser(async page => {
+    await open(page, `https://www.youtube.com/watch?v=${PLAYING}`);
+    await page.evaluate(ids => window.postMessage({ yqs: 'restore', ids }, location.origin), QUEUED);
+    await waitForQueueLength(page, 4);
+    await page.waitForTimeout(2000);
+
+    await open(page, `https://www.youtube.com/watch?v=${OTHER}`);
+    await page.locator('yqs-restore button[data-yqs="restore-latest"]').click({ timeout: 20_000 });
+    await waitForQueueLength(page, 5);
+    assert.deepEqual(await playerQueue(page), [OTHER, PLAYING, ...QUEUED]);
   }));
