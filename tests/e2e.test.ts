@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type BrowserContext, type Page } from 'playwright';
-import type { SavedQueue } from '../src/queue.ts';
+import type { SavedQueue, Settings } from '../src/queue.ts';
 
 const EXTENSION = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 // Long-lived public videos, unlikely to be taken down.
@@ -114,8 +114,36 @@ test('a queue started from search, in the closed miniplayer, is saved', { timeou
     assert.deepEqual(saved?.items.map(i => i.id), await playerQueue(page));
   }));
 
-test('the in-page button restores the latest queue on another video', { timeout: 120_000 }, () =>
+const nextVideo = (page: Page): Promise<void> =>
+  page.evaluate(() => (document.querySelector('#movie_player') as Element & { nextVideo(): void }).nextVideo());
+
+async function setSettings(context: BrowserContext, settings: Settings): Promise<void> {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup/popup.html`);
+  await popup.evaluate(s => chrome.storage.local.set({ settings: s }), settings);
+  await popup.close();
+}
+
+test('the in-page button restores the whole queue where it was left', { timeout: 150_000 }, () =>
   withBrowser(async page => {
+    await open(page, `https://www.youtube.com/watch?v=${PLAYING}`);
+    await page.evaluate(ids => window.postMessage({ yqs: 'restore', ids }, location.origin), QUEUED);
+    await waitForQueueLength(page, 4);
+    await nextVideo(page);
+    await page.waitForURL(new RegExp(`v=${QUEUED[0]}`));
+    await page.waitForTimeout(3000);
+
+    await open(page, `https://www.youtube.com/watch?v=${OTHER}`);
+    await page.locator('yqs-restore button[data-yqs="restore-latest"]').click({ timeout: 20_000 });
+    await page.waitForURL(new RegExp(`v=${PLAYING}`));
+    await waitForQueueLength(page, 4);
+    await page.waitForURL(new RegExp(`v=${QUEUED[0]}`));
+    assert.deepEqual(await playerQueue(page), [PLAYING, ...QUEUED]);
+  }));
+
+test('only what is left is restored when set so', { timeout: 120_000 }, () =>
+  withBrowser(async (page, context) => {
+    await setSettings(context, { showButton: true, restore: 'remaining' });
     await open(page, `https://www.youtube.com/watch?v=${PLAYING}`);
     await page.evaluate(ids => window.postMessage({ yqs: 'restore', ids }, location.origin), QUEUED);
     await waitForQueueLength(page, 4);
@@ -132,14 +160,14 @@ test('a queue is restored from its first video, watched ones included', { timeou
     await open(page, `https://www.youtube.com/watch?v=${PLAYING}`);
     await page.evaluate(ids => window.postMessage({ yqs: 'restore', ids }, location.origin), QUEUED);
     await waitForQueueLength(page, 4);
-    await page.evaluate(() => (document.querySelector('#movie_player') as Element & { nextVideo(): void }).nextVideo());
+    await nextVideo(page);
     await page.waitForURL(new RegExp(`v=${QUEUED[0]}`));
     await page.waitForTimeout(3000);
     const [saved] = await savedQueues(context);
     assert.equal(saved?.current, 1);
 
     // Same link the popup opens for "From the start".
-    await open(page, `https://www.youtube.com/watch?v=${QUEUED[1]}#yqs=${saved.id}&all`);
+    await open(page, `https://www.youtube.com/watch?v=${QUEUED[1]}#yqs=${saved.id}&mode=fromStart`);
     await page.waitForURL(new RegExp(`v=${PLAYING}`));
     await waitForQueueLength(page, 4);
     assert.deepEqual(await playerQueue(page), [PLAYING, ...QUEUED]);
