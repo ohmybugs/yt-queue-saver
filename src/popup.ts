@@ -173,6 +173,24 @@ restoreAll.textContent = t('restoreAll');
 del.textContent = t('delete');
 undo.textContent = t('undo');
 find(document, '#show-button-label').textContent = t('showButton');
+find(document, '#settings-heading').textContent = t('settings');
+
+const listView = find(document, '#list-view');
+const settingsView = find(document, '#settings-view');
+const openSettings = find<HTMLButtonElement>(listView, '[data-action="settings"]');
+const back = find<HTMLButtonElement>(settingsView, '[data-action="back"]');
+openSettings.setAttribute('aria-label', t('settings'));
+back.setAttribute('aria-label', t('back'));
+openSettings.addEventListener('click', () => {
+  listView.hidden = true;
+  settingsView.hidden = false;
+  back.focus();
+});
+back.addEventListener('click', () => {
+  settingsView.hidden = true;
+  listView.hidden = false;
+  openSettings.focus();
+});
 const showButton = find<HTMLInputElement>(document, '#show-button');
 void loadSettings().then(settings => (showButton.checked = settings.showButton));
 showButton.addEventListener('change', () => {

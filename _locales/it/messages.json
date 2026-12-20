@@ -22,5 +22,7 @@
   "thisWeek": {"message": "Questa settimana"},
   "older": {"message": "Meno recenti"},
   "showVideos": {"message": "Mostra video"},
+  "settings": {"message": "Impostazioni"},
+  "back": {"message": "Indietro"},
   "savedQueues": {"message": "Code salvate"}
 }
