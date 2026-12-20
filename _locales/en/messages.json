@@ -1,0 +1,14 @@
+{
+  "name": {"message": "YT Queue Saver"},
+  "description": {"message": "Keeps your YouTube queue across reloads and closed tabs. Stored only on this device."},
+  "lostQueue": {"message": "Queue lost · $VIDEOS$", "placeholders": {"videos": {"content": "$1"}}},
+  "restore": {"message": "Restore"},
+  "dismiss": {"message": "Dismiss"},
+  "delete": {"message": "Delete"},
+  "restored": {"message": "Queue restored"},
+  "restoreFailed": {"message": "Couldn't restore the queue"},
+  "videos": {"message": "$COUNT$ videos", "placeholders": {"count": {"content": "$1"}}},
+  "oneVideo": {"message": "1 video"},
+  "empty": {"message": "No saved queues yet. Add videos to the queue on YouTube and they'll show up here."},
+  "savedQueues": {"message": "Saved queues"}
+}

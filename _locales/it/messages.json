@@ -1,0 +1,14 @@
+{
+  "name": {"message": "YT Queue Saver"},
+  "description": {"message": "Conserva la coda di YouTube dopo un refresh o una tab chiusa. Salvata solo su questo dispositivo."},
+  "lostQueue": {"message": "Coda persa · $VIDEOS$", "placeholders": {"videos": {"content": "$1"}}},
+  "restore": {"message": "Ripristina"},
+  "dismiss": {"message": "Ignora"},
+  "delete": {"message": "Elimina"},
+  "restored": {"message": "Coda ripristinata"},
+  "restoreFailed": {"message": "Impossibile ripristinare la coda"},
+  "videos": {"message": "$COUNT$ video", "placeholders": {"count": {"content": "$1"}}},
+  "oneVideo": {"message": "1 video"},
+  "empty": {"message": "Nessuna coda salvata. Aggiungi video alla coda su YouTube e compariranno qui."},
+  "savedQueues": {"message": "Code salvate"}
+}
