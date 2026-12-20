@@ -8,6 +8,7 @@
     "typecheck": "tsc",
     "test": "node --test tests/queue.test.ts",
     "test:e2e": "npm run build && node --test tests/e2e.test.ts",
+    "store:images": "npm run build && node store/images.ts",
     "package": "npm run build && rm -f yt-queue-saver.zip && zip -qr yt-queue-saver.zip manifest.json _locales dist popup icons -x icons/icon.svg"
   },
   "devDependencies": {
