@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A restore split button left of YouTube's create button: restores the
+  latest saved queue, its menu lists the others and opens the popup.
+- A popup setting to hide the restore button.
+- "From the start" in the popup restores a queue with the videos already
+  watched.
+
+### Fixed
+
+- The toast follows YouTube's dark theme again.
+- Saved queues show the position of the playing video, like YouTube's
+  queue (2/4), instead of a count that included the watched videos.
+- A restored queue no longer shows up twice in the saved queues.
+
 ## [0.1.0-beta.2] - 2026-12-20
 
 ### Fixed
