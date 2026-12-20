@@ -6,13 +6,19 @@ and recreates it as a real YouTube queue, not a playlist. Data stays in
 
 ## Install
 
+Download `yt-queue-saver.zip` from the latest
+[release](https://github.com/ohmybugs/yt-queue-saver/releases) and unzip it.
+Open `chrome://extensions`, enable Developer mode, then "Load unpacked" and
+pick the unzipped folder.
+
+### From source
+
 ```sh
 npm ci
 npm run build
 ```
 
-Open `chrome://extensions`, enable Developer mode, then "Load unpacked" and
-pick this folder.
+Then load this folder the same way.
 
 ## Checks
 
@@ -21,3 +27,5 @@ npm run typecheck
 npm test           # unit tests
 npm run test:e2e   # real YouTube in headless Chrome, HEADED=1 to watch
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
