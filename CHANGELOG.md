@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-20
+
+### Fixed
+
+- Queues started from search or the home page, while the miniplayer is
+  closed, are now saved.
+
 ## [0.1.0-beta.1] - 2026-12-20
 
 ### Added
@@ -17,5 +24,6 @@ All notable changes to this project are documented here. The format follows
 - Popup to restore or delete saved queues.
 - English and Italian translations.
 
-[Unreleased]: https://github.com/ohmybugs/yt-queue-saver/compare/v0.1.0-beta.1...HEAD
+[Unreleased]: https://github.com/ohmybugs/yt-queue-saver/compare/v0.1.0-beta.2...HEAD
+[0.1.0-beta.2]: https://github.com/ohmybugs/yt-queue-saver/compare/v0.1.0-beta.1...v0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/ohmybugs/yt-queue-saver/releases/tag/v0.1.0-beta.1
