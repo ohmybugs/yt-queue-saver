@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Saved queues are compact rows: click to restore, the ⋮ menu restores from
+  the start, pins or deletes.
+- Deleting a queue can be undone.
+- Saved queues are grouped by day, pinned ones first, with short times.
+- The ⌄ button previews every video of a queue.
+- Settings moved behind the gear in the popup.
+- Pinned queues are kept past the limit of 5.
+- The queue playing in the active tab is marked and can't be restored again.
+- The in-page menu groups queues like the popup.
+
 ## [0.1.1] - 2026-12-20
 
 ### Added
