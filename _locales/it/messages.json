@@ -13,6 +13,7 @@
   "restoreQueue": {"message": "Ripristina coda"},
   "manageQueues": {"message": "Gestisci code salvate"},
   "showButton": {"message": "Mostra il bottone di ripristino su YouTube"},
-  "restoreAll": {"message": "Dall'inizio"},
+  "restoreAll": {"message": "Ripristina dall'inizio"},
+  "moreActions": {"message": "Altre azioni"},
   "savedQueues": {"message": "Code salvate"}
 }

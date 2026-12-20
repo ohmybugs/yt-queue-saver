@@ -5,22 +5,28 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h1 id="heading"></h1>
+  <header>
+    <h1 id="heading"></h1>
+  </header>
   <p id="empty" hidden></p>
   <ul id="queues"></ul>
   <label class="setting">
     <span id="show-button-label"></span>
     <input type="checkbox" id="show-button" role="switch">
   </label>
+  <div id="menu" role="menu" hidden>
+    <button role="menuitem" tabindex="-1" data-action="restore-all"></button>
+    <button role="menuitem" tabindex="-1" data-action="delete"></button>
+  </div>
   <template id="queue">
-    <li>
-      <div class="meta"></div>
-      <ol class="titles"></ol>
-      <div class="actions">
-        <button class="tonal" data-action="delete"></button>
-        <button class="tonal" data-action="restore-all"></button>
-        <button class="filled" data-action="restore"></button>
-      </div>
+    <li class="queue">
+      <button class="row" data-action="restore">
+        <span class="title"></span>
+        <span class="meta"></span>
+      </button>
+      <button class="icon" data-action="menu" aria-haspopup="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
     </li>
   </template>
   <script src="../dist/popup.js"></script>

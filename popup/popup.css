@@ -10,6 +10,7 @@
   --filled-hover: #272727;
   --tonal-bg: rgb(0 0 0 / 0.05);
   --tonal-hover: rgb(0 0 0 / 0.1);
+  --menu-bg: #fff;
   --switch-on: #065fd4;
   --switch-off: #909090;
 }
@@ -25,6 +26,7 @@
     --filled-hover: #d9d9d9;
     --tonal-bg: rgb(255 255 255 / 0.1);
     --tonal-hover: rgb(255 255 255 / 0.2);
+    --menu-bg: #383838;
     --switch-on: #3ea6ff;
     --switch-off: #717171;
   }
@@ -53,70 +55,103 @@ h1 {
   color: var(--text-secondary);
 }
 
-ul, ol {
+ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#queues > li {
-  padding: 12px 16px;
-  border-top: 1px solid var(--divider);
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
 }
 
+button {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.queue {
+  display: flex;
+  align-items: center;
+}
+
+.row {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px 8px 16px;
+}
+
+.row:hover,
+.icon:hover,
+[role="menuitem"]:hover {
+  background: var(--tonal-bg);
+}
+
+.title,
 .meta {
-  font-weight: 500;
-}
-
-.titles {
-  margin: 4px 0 12px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.titles li {
+  display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+.meta {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
 }
 
-button {
-  height: 36px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 18px;
-  cursor: pointer;
-  font: 500 14px/36px "Roboto", "Arial", sans-serif;
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: 4px;
+  border-radius: 50%;
 }
 
-button:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
 }
 
-.filled {
-  background: var(--filled-bg);
-  color: var(--filled-text);
+[role="menu"] {
+  position: absolute;
+  z-index: 2;
+  min-width: 200px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--menu-bg);
+  box-shadow: 0 4px 32px rgb(0 0 0 / 0.2);
 }
 
-.filled:hover {
-  background: var(--filled-hover);
+[role="menu"][hidden] {
+  display: none;
 }
 
-.tonal {
-  background: var(--tonal-bg);
-  color: var(--text);
+[role="menuitem"] {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
 }
 
-.tonal:hover {
-  background: var(--tonal-hover);
+[role="menuitem"][hidden] {
+  display: none;
 }
 
 .setting {

@@ -3,8 +3,6 @@ import {
 } from './queue.ts';
 import { queueMeta, t } from './i18n.ts';
 
-const SHOWN_TITLES = 3;
-
 function find<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {
   const el = root.querySelector<T>(selector);
   if (!el) throw new Error(`Missing ${selector}`);
@@ -36,26 +34,69 @@ async function restore(queue: SavedQueue, fromStart: boolean): Promise<void> {
   window.close();
 }
 
+const menu = find(document, '#menu');
+const restoreAll = find<HTMLButtonElement>(menu, '[data-action="restore-all"]');
+const del = find<HTMLButtonElement>(menu, '[data-action="delete"]');
+let menuQueue: SavedQueue | null = null;
+let menuAnchor: HTMLButtonElement | null = null;
+
+function closeMenu(): void {
+  menu.hidden = true;
+  menuAnchor?.setAttribute('aria-expanded', 'false');
+  menuAnchor?.focus();
+  menuQueue = menuAnchor = null;
+}
+
+function openMenu(anchor: HTMLButtonElement, queue: SavedQueue): void {
+  menuQueue = queue;
+  menuAnchor = anchor;
+  anchor.setAttribute('aria-expanded', 'true');
+  restoreAll.hidden = queue.current === 0;
+  menu.hidden = false;
+  // Below the button, or above it when the popup has no room left.
+  const rect = anchor.getBoundingClientRect();
+  const below = rect.bottom + menu.offsetHeight <= document.documentElement.clientHeight;
+  menu.style.top = `${scrollY + (below ? rect.bottom : rect.top - menu.offsetHeight)}px`;
+  menu.style.right = `${document.documentElement.clientWidth - rect.right}px`;
+  menu.querySelector<HTMLButtonElement>('[role="menuitem"]:not([hidden])')?.focus();
+}
+
+restoreAll.addEventListener('click', () => {
+  if (menuQueue) void restore(menuQueue, true);
+});
+del.addEventListener('click', () => {
+  const queue = menuQueue;
+  closeMenu();
+  if (queue) void remove(queue.id);
+});
+document.addEventListener('pointerdown', e => {
+  if (!menu.hidden && !menu.contains(e.target as Node) && e.target !== menuAnchor) closeMenu();
+});
+menu.addEventListener('keydown', e => {
+  const items = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([hidden])')];
+  const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (step) {
+    e.preventDefault();
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    items[(at + step + items.length) % items.length]?.focus();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    closeMenu();
+  }
+});
+
 function queueRow(template: HTMLTemplateElement, queue: SavedQueue): DocumentFragment {
   const row = template.content.cloneNode(true) as DocumentFragment;
+  const playing = queue.items[queue.current] ?? queue.items[0];
+  const title = playing ? playing.title || playing.id : '';
+  find(row, '.title').textContent = title;
   find(row, '.meta').textContent = queueMeta(queue);
-  const titles = find(row, '.titles');
-  for (const item of queue.items.slice(queue.current, queue.current + SHOWN_TITLES)) {
-    const li = document.createElement('li');
-    li.textContent = item.title || item.id;
-    li.title = [item.title, item.channel].filter(Boolean).join(' — ');
-    titles.append(li);
-  }
-  const del = find<HTMLButtonElement>(row, '[data-action="delete"]');
-  del.textContent = t('delete');
-  del.addEventListener('click', () => void remove(queue.id));
   const res = find<HTMLButtonElement>(row, '[data-action="restore"]');
-  res.textContent = t('restore');
+  res.title = `${t('restore')}: ${title}`;
   res.addEventListener('click', () => void restore(queue, false));
-  const all = find<HTMLButtonElement>(row, '[data-action="restore-all"]');
-  all.textContent = t('restoreAll');
-  all.hidden = queue.current === 0;
-  all.addEventListener('click', () => void restore(queue, true));
+  const more = find<HTMLButtonElement>(row, '[data-action="menu"]');
+  more.setAttribute('aria-label', t('moreActions'));
+  more.addEventListener('click', () => (menu.hidden ? openMenu(more, queue) : closeMenu()));
   return row;
 }
 
@@ -71,6 +112,8 @@ async function render(): Promise<void> {
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
 find(document, '#heading').textContent = t('savedQueues');
+restoreAll.textContent = t('restoreAll');
+del.textContent = t('delete');
 find(document, '#show-button-label').textContent = t('showButton');
 const showButton = find<HTMLInputElement>(document, '#show-button');
 void loadSettings().then(settings => (showButton.checked = settings.showButton));
