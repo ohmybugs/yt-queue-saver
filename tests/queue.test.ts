@@ -14,9 +14,14 @@ const queue = (id: string, ids: string[], current = 0, extra: Partial<SavedQueue
 });
 
 test('upsert replaces by id, puts newest first and keeps five', () => {
-  const old = [1, 2, 3, 4, 5].map(n => queue(`q${n}`, ['a']));
+  const old = [1, 2, 3, 4, 5].map(n => queue(`q${n}`, [`v${n}`]));
   assert.deepEqual(upsertQueue(old, queue('q3', ['b'])).map(q => q.id), ['q3', 'q1', 'q2', 'q4', 'q5']);
   assert.equal(upsertQueue(old, queue('q6', ['c'])).length, 5);
+});
+
+test('upsert drops an older copy with the same videos', () => {
+  const old = [queue('q1', ['a', 'b'], 1), queue('q2', ['a'])];
+  assert.deepEqual(upsertQueue(old, queue('q3', ['a', 'b'], 0)).map(q => q.id), ['q3', 'q2']);
 });
 
 test('restores what came after the playing video', () => {

@@ -45,8 +45,12 @@ export const VIDEO_ID = /^[\w-]{11}$/;
 const MAX_QUEUES = 5;
 const BANNER_MAX_AGE = 24 * 60 * 60 * 1000;
 
+const sameVideos = (a: SavedQueue, b: SavedQueue): boolean =>
+  a.items.length === b.items.length && a.items.every((item, i) => item.id === b.items[i]?.id);
+
+// A copy with the same videos is a queue already restored: keep only the newest.
 export function upsertQueue(queues: SavedQueue[], queue: SavedQueue): SavedQueue[] {
-  return [queue, ...queues.filter(q => q.id !== queue.id)].slice(0, MAX_QUEUES);
+  return [queue, ...queues.filter(q => q.id !== queue.id && !sameVideos(q, queue))].slice(0, MAX_QUEUES);
 }
 
 // The playing video stays where it is: only what came after it is re-added.
