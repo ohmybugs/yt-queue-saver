@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1 id="heading"></h1>
+  <p id="empty" hidden></p>
+  <ul id="queues"></ul>
+  <template id="queue">
+    <li>
+      <div class="meta"></div>
+      <ol class="titles"></ol>
+      <div class="actions">
+        <button class="tonal" data-action="delete"></button>
+        <button class="filled" data-action="restore"></button>
+      </div>
+    </li>
+  </template>
+  <script src="../dist/popup.js"></script>
+</body>
+</html>
