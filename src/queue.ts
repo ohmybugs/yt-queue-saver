@@ -27,7 +27,7 @@ export interface LiveQueue {
 /** Content script ⇄ page world messages, sent with window.postMessage. */
 export type PageMessage =
   | { yqs: 'queue'; queue: LiveQueue | null }
-  | { yqs: 'restore'; ids: string[] }
+  | { yqs: 'restore'; ids: string[]; playAt?: number }
   | { yqs: 'restored'; ok: boolean };
 
 /** Popup → content script message. */
@@ -136,10 +136,28 @@ export function isPageMessage(data: unknown): data is PageMessage {
 
 export interface Settings {
   showButton: boolean;
+  /** Re-add the whole queue, or only what came after the playing video. */
+  restore: 'full' | 'remaining';
 }
 
+/** full: whole queue, resuming where it was; fromStart: whole queue, from the first video. */
+export type RestoreMode = Settings['restore'] | 'fromStart';
+
+export const restoreMode = (fromStart: boolean, settings: Settings): RestoreMode =>
+  fromStart ? 'fromStart' : settings.restore;
+
+// YouTube starts a queue at the playing video: a whole queue has to be
+// rebuilt from its first one, the content script picks up the hash.
+export function restoreLink(queue: SavedQueue, mode: RestoreMode): string | null {
+  const start = mode === 'remaining' ? queue.items[queue.current] ?? queue.items[0] : queue.items[0];
+  return start ? `/watch?v=${start.id}#yqs=${queue.id}&mode=${mode}` : null;
+}
+
+export const isRestoreMode = (value: unknown): value is RestoreMode =>
+  value === 'full' || value === 'remaining' || value === 'fromStart';
+
 export const SETTINGS_KEY = 'settings';
-const DEFAULT_SETTINGS: Settings = { showButton: true };
+const DEFAULT_SETTINGS: Settings = { showButton: true, restore: 'full' };
 
 export async function loadSettings(): Promise<Settings> {
   const stored = await chrome.storage.local.get(SETTINGS_KEY);

@@ -1,7 +1,7 @@
 import {
   idsToRestore, isNewQueue, isPageMessage, loadQueues, lostQueueFor, STORAGE_KEY, toSavedQueue,
   upsertQueue, VIDEO_ID, type LiveQueue, type PageMessage, type QueueItem, type RestoreRequest,
-  loadSettings, type ManageRequest, type PlayingRequest, type SavedQueue,
+  loadSettings, isRestoreMode, restoreLink, restoreMode, type RestoreMode, type ManageRequest, type PlayingRequest, type SavedQueue,
 } from './queue.ts';
 import { t, videoCount } from './i18n.ts';
 import { restoreButton } from './restore-button.ts';
@@ -67,7 +67,7 @@ function onLiveQueue(queue: LiveQueue | null): void {
   void update(queues => upsertQueue(queues, toSavedQueue(current, key, queues, fromPage, Date.now())));
 }
 
-function askPageToRestore(ids: string[]): Promise<boolean> {
+function askPageToRestore(ids: string[], playAt: number | undefined): Promise<boolean> {
   return new Promise(resolve => {
     const onReply = (e: MessageEvent<unknown>): void => {
       if (e.source !== window || !isPageMessage(e.data) || e.data.yqs !== 'restored') return;
@@ -75,23 +75,23 @@ function askPageToRestore(ids: string[]): Promise<boolean> {
       resolve(e.data.ok);
     };
     window.addEventListener('message', onReply);
-    const request: PageMessage = { yqs: 'restore', ids };
+    const request: PageMessage = playAt === undefined ? { yqs: 'restore', ids } : { yqs: 'restore', ids, playAt };
     window.postMessage(request, location.origin);
   });
 }
 
-async function restore(queue: SavedQueue, fromStart = false): Promise<boolean> {
+async function restore(queue: SavedQueue, mode: RestoreMode): Promise<boolean> {
   if (restoring) return false;
-  // The queue can only start from the playing video: open the first one.
-  const first = queue.items[0];
-  if (fromStart && first && playingId() !== first.id) {
-    location.assign(`/watch?v=${first.id}#yqs=${queue.id}&all`);
+  const link = restoreLink(queue, mode);
+  if (mode !== 'remaining' && link && playingId() !== queue.items[0]?.id) {
+    location.assign(link);
     return true;
   }
   restoring = true;
   showToast(null);
   void refreshButton();
-  const ok = await askPageToRestore(idsToRestore(queue, playingId()));
+  const playAt = mode === 'full' && queue.current > 0 ? queue.current : undefined;
+  const ok = await askPageToRestore(idsToRestore(queue, playingId()), playAt);
   restoring = false;
   // The restored queue is saved under its new id, so drop the old copy.
   if (ok) await update(queues => queues.filter(q => q.id !== queue.id));
@@ -105,10 +105,11 @@ let buttonKey = '';
 
 // Off a watch page there is no player to queue into: open the queue's
 // video and let offerRestore pick up the hash.
-function restoreFromButton(queue: SavedQueue): void {
-  if (playingId()) return void restore(queue);
-  const start = queue.items[queue.current] ?? queue.items[0];
-  if (start) location.assign(`/watch?v=${start.id}#yqs=${queue.id}`);
+async function restoreFromButton(queue: SavedQueue): Promise<void> {
+  const mode = restoreMode(false, await loadSettings());
+  if (playingId()) return void restore(queue, mode);
+  const link = restoreLink(queue, mode);
+  if (link) location.assign(link);
 }
 
 // Left of the masthead's create button. While a queue plays, the menu
@@ -124,7 +125,7 @@ async function refreshButton(): Promise<void> {
   const end = document.querySelector('ytd-masthead #end');
   if (!showButton || !end) return;
   button = restoreButton(others, !restoring, {
-    restore: restoreFromButton,
+    restore: q => void restoreFromButton(q),
     manage: () => void chrome.runtime.sendMessage<ManageRequest>({ manage: true }),
   });
   end.prepend(button);
@@ -201,8 +202,9 @@ async function offerRestore(): Promise<void> {
   if (restoreId) {
     history.replaceState(null, '', location.pathname + location.search);
     const queue = queues.find(q => q.id === restoreId);
-    if (queue) {
-      await restore(queue, hash.has('all'));
+    const mode = hash.get('mode');
+    if (queue && isRestoreMode(mode)) {
+      await restore(queue, mode);
       return;
     }
   }
@@ -219,7 +221,7 @@ async function offerRestore(): Promise<void> {
           void update(qs => qs.map(q => (q.id === queue.id ? { ...q, dismissed: true } : q)));
         },
       },
-      { id: 'restore', label: t('restore'), run: () => void restore(queue) },
+      { id: 'restore', label: t('restore'), run: () => void restoreFromButton(queue) },
     ],
   });
 }
@@ -250,7 +252,7 @@ chrome.runtime.onMessage.addListener((msg: unknown, _sender, reply: (answer: boo
   void loadQueues()
     .then(queues => {
       const queue = queues.find(q => q.id === msg.restore);
-      return queue ? restore(queue, msg.fromStart) : false;
+      return queue ? loadSettings().then(s => restore(queue, restoreMode(msg.fromStart === true, s))) : false;
     })
     .then(reply);
   return true;

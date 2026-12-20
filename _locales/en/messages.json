@@ -28,5 +28,10 @@
   "pin": {"message": "Pin"},
   "unpin": {"message": "Unpin"},
   "nowPlaying": {"message": "Now playing"},
+  "restoreSetting": {"message": "When restoring, load"},
+  "restoreFull": {"message": "The whole queue"},
+  "restoreFullHint": {"message": "Watched videos too, resuming where you left off"},
+  "restoreRemaining": {"message": "Only what is left"},
+  "restoreRemainingHint": {"message": "From the video you were watching"},
   "savedQueues": {"message": "Saved queues"}
 }

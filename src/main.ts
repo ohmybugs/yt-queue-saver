@@ -7,6 +7,7 @@ interface Player extends HTMLElement {
   getPlaylistId(): string | null;
   getPlaylistIndex(): number;
   getVideoData(): { video_id?: string; title?: string; author?: string };
+  playVideoAt(index: number): void;
 }
 
 const player = (): Player | null => {
@@ -83,6 +84,8 @@ window.addEventListener('message', async (e: MessageEvent<unknown>) => {
   if (e.source !== window || !isPageMessage(e.data) || e.data.yqs !== 'restore') return;
   const ids = Array.isArray(e.data.ids) ? e.data.ids.filter(id => VIDEO_ID.test(id)) : [];
   const ok = ids.length > 0 && await addToQueue(ids);
+  const { playAt } = e.data;
+  if (ok && Number.isInteger(playAt) && playAt !== undefined) player()?.playVideoAt(playAt);
   send({ yqs: 'restored', ok });
 });
 

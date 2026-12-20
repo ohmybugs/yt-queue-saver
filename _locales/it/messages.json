@@ -28,5 +28,10 @@
   "pin": {"message": "Fissa"},
   "unpin": {"message": "Non fissare più"},
   "nowPlaying": {"message": "In riproduzione"},
+  "restoreSetting": {"message": "Al ripristino carica"},
+  "restoreFull": {"message": "Tutta la coda"},
+  "restoreFullHint": {"message": "Anche i video già visti, riprendendo da dove eri rimasto"},
+  "restoreRemaining": {"message": "Solo quello che resta"},
+  "restoreRemainingHint": {"message": "Dal video che stavi guardando in poi"},
   "savedQueues": {"message": "Code salvate"}
 }

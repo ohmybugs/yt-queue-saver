@@ -236,6 +236,49 @@ svg {
   display: none;
 }
 
+.choice {
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--divider);
+}
+
+.choice legend {
+  float: left;
+  padding: 8px 16px 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.choice label {
+  clear: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.choice label:hover {
+  background: var(--tonal-bg);
+}
+
+.choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--switch-on);
+}
+
+.hint {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 #snackbar {
   position: fixed;
   left: 8px;

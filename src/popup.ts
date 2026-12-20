@@ -1,7 +1,7 @@
 import {
-  groupQueues, loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type PlayingRequest, type RestoreRequest, type SavedQueue, type Settings,
+  groupQueues, loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, restoreLink, restoreMode, type PlayingRequest, type RestoreRequest, type SavedQueue, type Settings,
 } from './queue.ts';
-import { queueMeta, t } from './i18n.ts';
+import { queueMeta, t, type MessageKey } from './i18n.ts';
 
 function find<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {
   const el = root.querySelector<T>(selector);
@@ -77,10 +77,9 @@ async function restore(queue: SavedQueue, fromStart: boolean): Promise<void> {
       // Tab opened before the extension was installed: no content script there.
     }
   }
-  const start = queue.items[fromStart ? 0 : queue.current] ?? queue.items[0];
-  if (!start) return;
-  const hash = `yqs=${queue.id}${fromStart ? '&all' : ''}`;
-  await chrome.tabs.create({ url: `https://www.youtube.com/watch?v=${start.id}#${hash}` });
+  const link = restoreLink(queue, restoreMode(fromStart, await loadSettings()));
+  if (!link) return;
+  await chrome.tabs.create({ url: `https://www.youtube.com${link}` });
   window.close();
 }
 
@@ -221,10 +220,25 @@ back.addEventListener('click', () => {
   listView.hidden = false;
   openSettings.focus();
 });
+async function saveSettings(change: Partial<Settings>): Promise<void> {
+  const settings: Settings = { ...await loadSettings(), ...change };
+  await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
+}
+
 const showButton = find<HTMLInputElement>(document, '#show-button');
-void loadSettings().then(settings => (showButton.checked = settings.showButton));
-showButton.addEventListener('change', () => {
-  const settings: Settings = { showButton: showButton.checked };
-  void chrome.storage.local.set({ [SETTINGS_KEY]: settings });
+const restoreChoices = [...document.querySelectorAll<HTMLInputElement>('input[name="restore"]')];
+find(document, '.choice legend').textContent = t('restoreSetting');
+for (const el of document.querySelectorAll<HTMLElement>('[data-text]')) {
+  el.textContent = t(el.dataset['text'] as MessageKey);
+}
+void loadSettings().then(settings => {
+  showButton.checked = settings.showButton;
+  for (const choice of restoreChoices) choice.checked = choice.value === settings.restore;
 });
+showButton.addEventListener('change', () => void saveSettings({ showButton: showButton.checked }));
+for (const choice of restoreChoices) {
+  choice.addEventListener('change', () => {
+    if (choice.value === 'full' || choice.value === 'remaining') void saveSettings({ restore: choice.value });
+  });
+}
 void render();

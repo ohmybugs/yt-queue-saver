@@ -26,6 +26,17 @@
       <span id="show-button-label"></span>
       <input type="checkbox" id="show-button" role="switch">
     </label>
+    <fieldset class="choice">
+      <legend></legend>
+      <label>
+        <input type="radio" name="restore" value="full">
+        <span><span data-text="restoreFull"></span><span class="hint" data-text="restoreFullHint"></span></span>
+      </label>
+      <label>
+        <input type="radio" name="restore" value="remaining">
+        <span><span data-text="restoreRemaining"></span><span class="hint" data-text="restoreRemainingHint"></span></span>
+      </label>
+    </fieldset>
   </section>
   <div id="menu" role="menu" hidden>
     <button role="menuitem" tabindex="-1" data-action="restore-all"></button>
