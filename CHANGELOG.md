@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
 ### Added
 
 - A restore split button left of YouTube's create button: restores the
@@ -39,6 +41,7 @@ All notable changes to this project are documented here. The format follows
 - Popup to restore or delete saved queues.
 - English and Italian translations.
 
-[Unreleased]: https://github.com/ohmybugs/yt-queue-saver/compare/v0.1.0-beta.2...HEAD
+[Unreleased]: https://github.com/ohmybugs/yt-queue-saver/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ohmybugs/yt-queue-saver/compare/v0.1.0-beta.2...v0.1.1
 [0.1.0-beta.2]: https://github.com/ohmybugs/yt-queue-saver/compare/v0.1.0-beta.1...v0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/ohmybugs/yt-queue-saver/releases/tag/v0.1.0-beta.1
