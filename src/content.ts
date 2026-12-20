@@ -1,7 +1,7 @@
 import {
   idsToRestore, isNewQueue, isPageMessage, loadQueues, lostQueueFor, STORAGE_KEY, toSavedQueue,
   upsertQueue, VIDEO_ID, type LiveQueue, type PageMessage, type QueueItem, type RestoreRequest,
-  type ManageRequest, type SavedQueue,
+  loadSettings, type ManageRequest, type SavedQueue,
 } from './queue.ts';
 import { t, videoCount } from './i18n.ts';
 import { restoreButton } from './restore-button.ts';
@@ -108,15 +108,15 @@ function restoreFromButton(queue: SavedQueue): void {
 // Left of the masthead's create button. While a queue plays, the menu
 // offers the other saved queues, added after it.
 async function refreshButton(): Promise<void> {
-  const queues = await loadQueues();
+  const [queues, { showButton }] = await Promise.all([loadQueues(), loadSettings()]);
   const others = queues.filter(q => !live || q.id !== liveKey);
-  const key = JSON.stringify([restoring, others]);
+  const key = JSON.stringify([showButton, restoring, others]);
   if (key === buttonKey && (!button || button.isConnected)) return;
   buttonKey = key;
   button?.remove();
   button = null;
   const end = document.querySelector('ytd-masthead #end');
-  if (!end) return;
+  if (!showButton || !end) return;
   button = restoreButton(others, !restoring, {
     restore: restoreFromButton,
     manage: () => void chrome.runtime.sendMessage<ManageRequest>({ manage: true }),

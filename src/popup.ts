@@ -1,4 +1,6 @@
-import { loadQueues, STORAGE_KEY, type RestoreRequest, type SavedQueue } from './queue.ts';
+import {
+  loadQueues, loadSettings, SETTINGS_KEY, STORAGE_KEY, type RestoreRequest, type SavedQueue, type Settings,
+} from './queue.ts';
 import { queueMeta, t } from './i18n.ts';
 
 const SHOWN_TITLES = 3;
@@ -64,4 +66,11 @@ async function render(): Promise<void> {
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
 find(document, '#heading').textContent = t('savedQueues');
+find(document, '#show-button-label').textContent = t('showButton');
+const showButton = find<HTMLInputElement>(document, '#show-button');
+void loadSettings().then(settings => (showButton.checked = settings.showButton));
+showButton.addEventListener('change', () => {
+  const settings: Settings = { showButton: showButton.checked };
+  void chrome.storage.local.set({ [SETTINGS_KEY]: settings });
+});
 void render();

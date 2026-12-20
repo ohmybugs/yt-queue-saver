@@ -91,6 +91,18 @@ export function isPageMessage(data: unknown): data is PageMessage {
   return typeof data === 'object' && data !== null && 'yqs' in data;
 }
 
+export interface Settings {
+  showButton: boolean;
+}
+
+export const SETTINGS_KEY = 'settings';
+const DEFAULT_SETTINGS: Settings = { showButton: true };
+
+export async function loadSettings(): Promise<Settings> {
+  const stored = await chrome.storage.local.get(SETTINGS_KEY);
+  return { ...DEFAULT_SETTINGS, ...(stored[SETTINGS_KEY] as Partial<Settings> | undefined) };
+}
+
 export async function loadQueues(): Promise<SavedQueue[]> {
   const stored = await chrome.storage.local.get(STORAGE_KEY);
   const queues: unknown = stored[STORAGE_KEY];
