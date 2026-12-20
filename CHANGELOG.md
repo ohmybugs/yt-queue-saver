@@ -17,6 +17,14 @@ All notable changes to this project are documented here. The format follows
 - Pinned queues are kept past the limit of 5.
 - The queue playing in the active tab is marked and can't be restored again.
 - The in-page menu groups queues like the popup.
+- A setting to restore the whole queue, resuming at the video you were
+  watching (the default), or only what is left from it.
+
+### Fixed
+
+- The restore button has the height of YouTube's masthead buttons.
+- A restore no longer leaves a one-video copy of the queue behind.
+- Video titles are no longer taken from links in descriptions.
 
 ## [0.1.1] - 2026-12-20
 
