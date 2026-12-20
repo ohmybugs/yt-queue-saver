@@ -9,11 +9,36 @@ function find<T extends Element = HTMLElement>(root: ParentNode, selector: strin
   return el;
 }
 
+const snackbar = find(document, '#snackbar');
+const undo = find<HTMLButtonElement>(snackbar, '[data-action="undo"]');
+let undoDelete: (() => Promise<void>) | null = null;
+let snackbarTimer = 0;
+
+// Deletes at once and offers Undo, instead of asking for confirmation.
 async function remove(id: string): Promise<void> {
   const queues = await loadQueues();
+  const at = queues.findIndex(q => q.id === id);
+  const queue = queues[at];
+  if (!queue) return;
   await chrome.storage.local.set({ [STORAGE_KEY]: queues.filter(q => q.id !== id) });
   await render();
+  undoDelete = async () => {
+    const now = await loadQueues();
+    now.splice(Math.min(at, now.length), 0, queue);
+    await chrome.storage.local.set({ [STORAGE_KEY]: now });
+    await render();
+  };
+  find(snackbar, 'span').textContent = t('deleted');
+  snackbar.hidden = false;
+  clearTimeout(snackbarTimer);
+  snackbarTimer = window.setTimeout(() => (snackbar.hidden = true), 6000);
 }
+
+undo.addEventListener('click', () => {
+  snackbar.hidden = true;
+  void undoDelete?.();
+  undoDelete = null;
+});
 
 async function restore(queue: SavedQueue, fromStart: boolean): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -114,6 +139,7 @@ document.documentElement.lang = chrome.i18n.getUILanguage();
 find(document, '#heading').textContent = t('savedQueues');
 restoreAll.textContent = t('restoreAll');
 del.textContent = t('delete');
+undo.textContent = t('undo');
 find(document, '#show-button-label').textContent = t('showButton');
 const showButton = find<HTMLInputElement>(document, '#show-button');
 void loadSettings().then(settings => (showButton.checked = settings.showButton));

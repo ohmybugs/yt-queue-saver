@@ -15,5 +15,7 @@
   "showButton": {"message": "Mostra il bottone di ripristino su YouTube"},
   "restoreAll": {"message": "Ripristina dall'inizio"},
   "moreActions": {"message": "Altre azioni"},
+  "deleted": {"message": "Coda eliminata"},
+  "undo": {"message": "Annulla"},
   "savedQueues": {"message": "Code salvate"}
 }

@@ -11,6 +11,9 @@
   --tonal-bg: rgb(0 0 0 / 0.05);
   --tonal-hover: rgb(0 0 0 / 0.1);
   --menu-bg: #fff;
+  --inverted-bg: #0f0f0f;
+  --inverted-text: #fff;
+  --inverted-action: #3ea6ff;
   --switch-on: #065fd4;
   --switch-off: #909090;
 }
@@ -27,6 +30,9 @@
     --tonal-bg: rgb(255 255 255 / 0.1);
     --tonal-hover: rgb(255 255 255 / 0.2);
     --menu-bg: #383838;
+    --inverted-bg: #f1f1f1;
+    --inverted-text: #0f0f0f;
+    --inverted-action: #065fd4;
     --switch-on: #3ea6ff;
     --switch-off: #717171;
   }
@@ -152,6 +158,37 @@ svg {
 
 [role="menuitem"][hidden] {
   display: none;
+}
+
+#snackbar {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 8px;
+  background: var(--inverted-bg);
+  color: var(--inverted-text);
+}
+
+#snackbar[hidden] {
+  display: none;
+}
+
+#snackbar span {
+  flex: 1;
+}
+
+#snackbar button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  color: var(--inverted-action);
+  font-weight: 500;
 }
 
 .setting {

@@ -15,5 +15,7 @@
   "showButton": {"message": "Show the restore button on YouTube"},
   "restoreAll": {"message": "Restore from the start"},
   "moreActions": {"message": "More actions"},
+  "deleted": {"message": "Queue deleted"},
+  "undo": {"message": "Undo"},
   "savedQueues": {"message": "Saved queues"}
 }
