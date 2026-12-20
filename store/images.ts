@@ -144,6 +144,26 @@ async function promo(page: Page): Promise<Buffer> {
   return page.screenshot();
 }
 
+// README and GitHub social preview: the popup bleeds off the bottom edge.
+async function banner(page: Page, list: Buffer): Promise<Buffer> {
+  const icon = await readFile(join(EXTENSION, 'icons', 'icon.svg'));
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.setContent(`<style>
+    body { margin: 0; width: 1280px; height: 640px; overflow: hidden; position: relative;
+      background: #ece9e2; font-family: Roboto, Arial, sans-serif; color: #0f0f0f; }
+    .text { position: absolute; left: 96px; top: 50%; transform: translateY(-50%); width: 560px; }
+    h1 { margin: 24px 0 16px; font-size: 64px; line-height: 72px; font-weight: 700; }
+    p { margin: 0; font-size: 26px; line-height: 38px; color: #3d3d3d; }
+    .shot { position: absolute; right: 96px; top: 72px; width: 420px; border-radius: 12px;
+      box-shadow: 0 12px 48px rgb(0 0 0 / 0.18); }
+  </style><div class="text"><img src="data:image/svg+xml;base64,${icon.toString('base64')}" width="112">
+  <h1>YT Queue Saver</h1>
+  <p>Your YouTube queue survives reloads and closed tabs, and comes back as a real queue.</p></div>
+  <img class="shot" src="${dataUrl(list)}">`);
+  await page.waitForTimeout(200);
+  return page.screenshot();
+}
+
 await mkdir(OUT, { recursive: true });
 const light = await launch(false);
 const list = await popupShot(light, false);
@@ -166,4 +186,5 @@ await save('3-lost-queue.png', frame(page, 'Pick up where you left off',
   'After a reload YouTube’s own queue comes back, in order. No playlists are created.',
   [{ png: toast, width: 480 }, { png: settings, width: 400 }]));
 await save('promo-440x280.png', promo(page));
+await save('banner.png', banner(page, list));
 await browser.close();
