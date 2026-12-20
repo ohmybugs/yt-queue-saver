@@ -7,7 +7,8 @@
     "build": "esbuild src/main.ts src/content.ts src/popup.ts --bundle --format=iife --target=chrome111 --outdir=dist",
     "typecheck": "tsc",
     "test": "node --test tests/queue.test.ts",
-    "test:e2e": "npm run build && node --test tests/e2e.test.ts"
+    "test:e2e": "npm run build && node --test tests/e2e.test.ts",
+    "package": "npm run build && rm -f yt-queue-saver.zip && zip -qr yt-queue-saver.zip manifest.json _locales dist popup icons -x icons/icon.svg"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.10",
@@ -15,5 +16,6 @@
     "esbuild": "^0.28.2",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2"
-  }
+  },
+  "license": "MIT"
 }
