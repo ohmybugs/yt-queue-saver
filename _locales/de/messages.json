@@ -1,37 +1,55 @@
 {
-  "name": {"message": "YT Queue Saver"},
-  "description": {"message": "Behält deine YouTube-Warteschlange nach dem Neuladen oder Schließen eines Tabs. Nur auf diesem Gerät gespeichert."},
-  "lostQueue": {"message": "Warteschlange verloren · $VIDEOS$", "placeholders": {"videos": {"content": "$1"}}},
-  "restore": {"message": "Wiederherstellen"},
-  "dismiss": {"message": "Schließen"},
-  "delete": {"message": "Löschen"},
-  "restored": {"message": "Warteschlange wiederhergestellt"},
-  "restoreFailed": {"message": "Warteschlange konnte nicht wiederhergestellt werden"},
-  "videos": {"message": "$COUNT$ Videos", "placeholders": {"count": {"content": "$1"}}},
-  "oneVideo": {"message": "1 Video"},
-  "empty": {"message": "Noch keine gespeicherten Warteschlangen. Füge auf YouTube Videos zur Warteschlange hinzu, dann erscheinen sie hier."},
-  "restoreQueue": {"message": "Warteschlange wiederherstellen"},
-  "manageQueues": {"message": "Gespeicherte Warteschlangen verwalten"},
-  "showButton": {"message": "Wiederherstellen-Schaltfläche auf YouTube anzeigen"},
-  "restoreAll": {"message": "Von Anfang an wiederherstellen"},
-  "moreActions": {"message": "Weitere Aktionen"},
-  "deleted": {"message": "Warteschlange gelöscht"},
-  "undo": {"message": "Rückgängig"},
-  "today": {"message": "Heute"},
-  "yesterday": {"message": "Gestern"},
-  "thisWeek": {"message": "Diese Woche"},
-  "older": {"message": "Älter"},
-  "showVideos": {"message": "Videos anzeigen"},
-  "settings": {"message": "Einstellungen"},
-  "back": {"message": "Zurück"},
-  "pinned": {"message": "Angepinnt"},
-  "pin": {"message": "Anpinnen"},
-  "unpin": {"message": "Loslösen"},
-  "nowPlaying": {"message": "Wird gerade abgespielt"},
-  "restoreSetting": {"message": "Beim Wiederherstellen laden"},
-  "restoreFull": {"message": "Die ganze Warteschlange"},
-  "restoreFullHint": {"message": "Auch angesehene Videos, fortgesetzt an der Stelle, an der du warst"},
-  "restoreRemaining": {"message": "Nur den Rest"},
-  "restoreRemainingHint": {"message": "Ab dem Video, das du gerade angesehen hast"},
-  "savedQueues": {"message": "Gespeicherte Warteschlangen"}
+  "name": { "message": "YT Queue Saver" },
+  "description": {
+    "message": "Behält deine YouTube-Warteschlange nach dem Neuladen oder Schließen eines Tabs. Nur auf diesem Gerät gespeichert."
+  },
+  "lostQueue": {
+    "message": "Warteschlange verloren · $VIDEOS$",
+    "placeholders": { "videos": { "content": "$1" } }
+  },
+  "restore": { "message": "Wiederherstellen" },
+  "dismiss": { "message": "Schließen" },
+  "delete": { "message": "Löschen" },
+  "restored": { "message": "Warteschlange wiederhergestellt" },
+  "restoreFailed": {
+    "message": "Warteschlange konnte nicht wiederhergestellt werden"
+  },
+  "videos": {
+    "message": "$COUNT$ Videos",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "oneVideo": { "message": "1 Video" },
+  "empty": {
+    "message": "Noch keine gespeicherten Warteschlangen. Füge auf YouTube Videos zur Warteschlange hinzu, dann erscheinen sie hier."
+  },
+  "restoreQueue": { "message": "Warteschlange wiederherstellen" },
+  "manageQueues": { "message": "Gespeicherte Warteschlangen verwalten" },
+  "showButton": {
+    "message": "Wiederherstellen-Schaltfläche auf YouTube anzeigen"
+  },
+  "restoreAll": { "message": "Von Anfang an wiederherstellen" },
+  "moreActions": { "message": "Weitere Aktionen" },
+  "deleted": { "message": "Warteschlange gelöscht" },
+  "undo": { "message": "Rückgängig" },
+  "today": { "message": "Heute" },
+  "yesterday": { "message": "Gestern" },
+  "thisWeek": { "message": "Diese Woche" },
+  "older": { "message": "Älter" },
+  "showVideos": { "message": "Videos anzeigen" },
+  "settings": { "message": "Einstellungen" },
+  "back": { "message": "Zurück" },
+  "pinned": { "message": "Angepinnt" },
+  "pin": { "message": "Anpinnen" },
+  "unpin": { "message": "Loslösen" },
+  "nowPlaying": { "message": "Wird gerade abgespielt" },
+  "restoreSetting": { "message": "Beim Wiederherstellen laden" },
+  "restoreFull": { "message": "Die ganze Warteschlange" },
+  "restoreFullHint": {
+    "message": "Auch angesehene Videos, fortgesetzt an der Stelle, an der du warst"
+  },
+  "restoreRemaining": { "message": "Nur den Rest" },
+  "restoreRemainingHint": {
+    "message": "Ab dem Video, das du gerade angesehen hast"
+  },
+  "savedQueues": { "message": "Gespeicherte Warteschlangen" }
 }

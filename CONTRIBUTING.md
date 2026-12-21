@@ -15,6 +15,7 @@ extension after each build.
 ## Before opening a pull request
 
 ```sh
+npm run lint
 npm run typecheck
 npm test
 npm run test:e2e

@@ -1,7 +1,8 @@
 // Split button in the masthead: restore the latest queue, or pick one of
 // the saved ones from its menu.
-import { groupQueues, type SavedQueue } from './queue.ts';
+
 import { queueMeta, t } from './i18n.ts';
+import { groupQueues, type SavedQueue } from './queue.ts';
 
 export interface RestoreButtonHandlers {
   restore: (queue: SavedQueue) => void;
@@ -72,14 +73,21 @@ function icon(path: string): SVGSVGElement {
   return svg;
 }
 
-function button(className: string, ...children: (Node | string)[]): HTMLButtonElement {
+function button(
+  className: string,
+  ...children: (Node | string)[]
+): HTMLButtonElement {
   const el = document.createElement('button');
   el.className = className;
   el.append(...children);
   return el;
 }
 
-function menuItem(title: string, meta: string, run: () => void): HTMLButtonElement {
+function menuItem(
+  title: string,
+  meta: string,
+  run: () => void,
+): HTMLButtonElement {
   const label = document.createElement('span');
   label.className = 'title';
   label.textContent = title;
@@ -101,7 +109,11 @@ const firstTitle = (queue: SavedQueue): string => {
   return item?.title || item?.id || '';
 };
 
-export function restoreButton(queues: SavedQueue[], enabled: boolean, on: RestoreButtonHandlers): HTMLElement {
+export function restoreButton(
+  queues: SavedQueue[],
+  enabled: boolean,
+  on: RestoreButtonHandlers,
+): HTMLElement {
   const host = document.createElement('yqs-restore');
   const root = host.attachShadow({ mode: 'open' });
   const style = document.createElement('style');
@@ -109,14 +121,14 @@ export function restoreButton(queues: SavedQueue[], enabled: boolean, on: Restor
 
   const [latest] = queues;
   const main = button('main', icon(QUEUE_ICON));
-  main.dataset['yqs'] = 'restore-latest';
+  main.dataset.yqs = 'restore-latest';
   main.title = t('restoreQueue');
   main.setAttribute('aria-label', t('restoreQueue'));
   main.disabled = !enabled || !latest;
   if (latest) main.addEventListener('click', () => on.restore(latest));
 
   const more = button('more', icon(ARROW_ICON));
-  more.dataset['yqs'] = 'menu';
+  more.dataset.yqs = 'menu';
   more.setAttribute('aria-label', t('savedQueues'));
   more.setAttribute('aria-haspopup', 'menu');
   more.setAttribute('aria-expanded', 'false');
@@ -133,22 +145,37 @@ export function restoreButton(queues: SavedQueue[], enabled: boolean, on: Restor
     const el = document.createElement('div');
     el.setAttribute('role', 'group');
     el.setAttribute('aria-labelledby', label.id);
-    el.append(label, ...saved.map(q => {
-      const item = menuItem(firstTitle(q), queueMeta(q, group !== 'pinned'), () => {
-        close();
-        on.restore(q);
-      });
-      item.disabled = !enabled;
-      return item;
-    }));
+    el.append(
+      label,
+      ...saved.map((q) => {
+        const item = menuItem(
+          firstTitle(q),
+          queueMeta(q, group !== 'pinned'),
+          () => {
+            close();
+            on.restore(q);
+          },
+        );
+        item.disabled = !enabled;
+        return item;
+      }),
+    );
     return el;
   });
-  const items = [...groups.flatMap(g => [...g.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')])];
+  const items = [
+    ...groups.flatMap((g) => [
+      ...g.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+    ]),
+  ];
   const manage = menuItem(t('manageQueues'), '', () => {
     close();
     on.manage();
   });
-  menu.append(...groups, ...(items.length ? [document.createElement('hr')] : []), manage);
+  menu.append(
+    ...groups,
+    ...(items.length ? [document.createElement('hr')] : []),
+    manage,
+  );
   const focusable = [...items, manage];
 
   const onOutside = (e: Event): void => {
@@ -173,7 +200,7 @@ export function restoreButton(queues: SavedQueue[], enabled: boolean, on: Restor
   }
 
   more.addEventListener('click', () => (menu.hidden ? open() : close()));
-  menu.addEventListener('keydown', e => {
+  menu.addEventListener('keydown', (e) => {
     const at = focusable.indexOf(root.activeElement as HTMLButtonElement);
     const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     if (step) {

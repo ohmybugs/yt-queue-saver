@@ -7,18 +7,29 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, type BrowserContext, type Page } from 'playwright';
+import { type BrowserContext, chromium, type Page } from 'playwright';
 import type { SavedQueue } from '../src/queue.ts';
 import { COPY, type Copy } from './copy.ts';
 
-const EXTENSION = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+const EXTENSION = fileURLToPath(new URL('..', import.meta.url)).replace(
+  /\/$/,
+  '',
+);
+
 const OUT = join(EXTENSION, 'store', 'images');
 const lang = (copy: Copy): string => copy.locale.slice(0, 2);
+
 // Chromium on macOS ignores --lang and follows the system language, so each
 // language loads a copy of the extension whose only locale is that one.
-const extensionDir = (copy: Copy): string => join(realpathSync(tmpdir()), `yqs-store-extension-${lang(copy)}`);
-const extensionId = (copy: Copy): string => createHash('sha256').update(extensionDir(copy)).digest('hex')
-  .slice(0, 32).replace(/./g, c => String.fromCharCode(97 + parseInt(c, 16)));
+const extensionDir = (copy: Copy): string =>
+  join(realpathSync(tmpdir()), `yqs-store-extension-${lang(copy)}`);
+
+const extensionId = (copy: Copy): string =>
+  createHash('sha256')
+    .update(extensionDir(copy))
+    .digest('hex')
+    .slice(0, 32)
+    .replace(/./g, (c) => String.fromCharCode(97 + parseInt(c, 16)));
 
 async function localizedExtension(copy: Copy): Promise<string> {
   const dir = extensionDir(copy);
@@ -26,60 +37,117 @@ async function localizedExtension(copy: Copy): Promise<string> {
   for (const path of ['manifest.json', 'dist', 'popup', 'icons']) {
     await cp(join(EXTENSION, path), join(dir, path), { recursive: true });
   }
-  await cp(join(EXTENSION, '_locales', lang(copy)), join(dir, '_locales', 'en'), { recursive: true });
+  await cp(
+    join(EXTENSION, '_locales', lang(copy)),
+    join(dir, '_locales', 'en'),
+    {
+      recursive: true,
+    },
+  );
   return dir;
 }
-const [PLAYING, ...QUEUED] = ['jNQXAC9IVRw', 'dQw4w9WgXcQ', 'kJQP7kiw5Fk', '9bZkp7q19f0'];
+
+const [PLAYING, ...QUEUED] = [
+  'jNQXAC9IVRw',
+  'dQw4w9WgXcQ',
+  'kJQP7kiw5Fk',
+  '9bZkp7q19f0',
+];
+
 const OTHER = 'M7lc1UVf-VE';
 const DAY = 86_400_000;
 
 async function launch(dark: boolean, copy: Copy): Promise<BrowserContext> {
   const extension = await localizedExtension(copy);
-  const context = await chromium.launchPersistentContext(await mkdtemp(join(tmpdir(), 'yqs-store-')), {
-    channel: 'chromium',
-    headless: true,
-    locale: copy.locale,
-    colorScheme: dark ? 'dark' : 'light',
-    deviceScaleFactor: 2,
-    viewport: { width: 1280, height: 800 },
-    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
-  });
+  const context = await chromium.launchPersistentContext(
+    await mkdtemp(join(tmpdir(), 'yqs-store-')),
+    {
+      channel: 'chromium',
+      headless: true,
+      locale: copy.locale,
+      colorScheme: dark ? 'dark' : 'light',
+      deviceScaleFactor: 2,
+      viewport: { width: 1280, height: 800 },
+      args: [
+        `--disable-extensions-except=${extension}`,
+        `--load-extension=${extension}`,
+      ],
+    },
+  );
   await context.addCookies([
     { name: 'SOCS', value: 'CAI', domain: '.youtube.com', path: '/' },
-    { name: 'PREF', value: `f6=${dark ? 400 : 0}&hl=${lang(copy)}`, domain: '.youtube.com', path: '/' },
+    {
+      name: 'PREF',
+      value: `f6=${dark ? 400 : 0}&hl=${lang(copy)}`,
+      domain: '.youtube.com',
+      path: '/',
+    },
   ]);
   return context;
 }
 
-const sample = (n: number, titles: string[], current: number, age: number, pinned = false): SavedQueue => ({
+const sample = (
+  n: number,
+  titles: string[],
+  current: number,
+  age: number,
+  pinned = false,
+): SavedQueue => ({
   id: `sample-${n}`,
   current,
   savedAt: Date.now() - age,
-  items: titles.map((title, i) => ({ id: `sample${n}v${i}`.padEnd(11, 'x').slice(0, 11), title, channel: '' })),
+  items: titles.map((title, i) => ({
+    id: `sample${n}v${i}`.padEnd(11, 'x').slice(0, 11),
+    title,
+    channel: '',
+  })),
   ...(pinned ? { pinned } : {}),
 });
 
-const SCHEDULE: [number, number, boolean?][] =
-  [[1, 0.02 * DAY], [2, 0.3 * DAY], [0, 1.2 * DAY], [0, 3 * DAY], [3, 5 * DAY], [1, 9 * DAY, true]];
-const samples = (copy: Copy): SavedQueue[] =>
-  SCHEDULE.map(([current, age, pinned], i) => sample(i + 1, copy.queues[i]!, current, age, pinned));
+const SCHEDULE: [number, number, boolean?][] = [
+  [1, 0.02 * DAY],
+  [2, 0.3 * DAY],
+  [0, 1.2 * DAY],
+  [0, 3 * DAY],
+  [3, 5 * DAY],
+  [1, 9 * DAY, true],
+];
 
-async function popupShot(context: BrowserContext, copy: Copy, settings: boolean): Promise<Buffer> {
+const samples = (copy: Copy): SavedQueue[] =>
+  SCHEDULE.map(([current, age, pinned], i) =>
+    // biome-ignore lint/style/noNonNullAssertion: each copy has a queue per row
+    sample(i + 1, copy.queues[i]!, current, age, pinned),
+  );
+
+async function popupShot(
+  context: BrowserContext,
+  copy: Copy,
+  settings: boolean,
+): Promise<Buffer> {
   const page = await context.newPage();
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto(`chrome-extension://${extensionId(copy)}/popup/popup.html`);
-  await page.evaluate(queues => chrome.storage.local.set({ queues }), samples(copy));
+  await page.evaluate(
+    (queues) => chrome.storage.local.set({ queues }),
+    samples(copy),
+  );
   await page.reload();
   if (settings) await page.click('[data-action="settings"]');
   await page.waitForTimeout(300);
-  const height = await page.evaluate(() => document.body.getBoundingClientRect().height);
-  const shot = await page.screenshot({ clip: { x: 0, y: 0, width: 360, height } });
+  const height = await page.evaluate(
+    () => document.body.getBoundingClientRect().height,
+  );
+  const shot = await page.screenshot({
+    clip: { x: 0, y: 0, width: 360, height },
+  });
   await page.close();
   return shot;
 }
 
-async function youtubeShots(context: BrowserContext): Promise<{ menu: Buffer; toast: Buffer }> {
-  const page = context.pages()[0] ?? await context.newPage();
+async function youtubeShots(
+  context: BrowserContext,
+): Promise<{ menu: Buffer; toast: Buffer }> {
+  const page = context.pages()[0] ?? (await context.newPage());
   const open = async (url: string): Promise<void> => {
     await page.goto(url);
     await page.waitForSelector('ytd-app', { state: 'attached' });
@@ -88,13 +156,25 @@ async function youtubeShots(context: BrowserContext): Promise<{ menu: Buffer; to
   // Recommendations change every day and aren't ours to show: hide the page,
   // keep the masthead and the extension's UI.
   const hidePage = (): Promise<unknown> =>
-    page.addStyleTag({ content: 'ytd-page-manager, ytd-miniplayer { visibility: hidden !important; }' });
+    page.addStyleTag({
+      content:
+        'ytd-page-manager, ytd-miniplayer { visibility: hidden !important; }',
+    });
   await open(`https://www.youtube.com/watch?v=${PLAYING}`);
-  await page.evaluate(ids => window.postMessage({ yqs: 'restore', ids }, location.origin), QUEUED);
-  await page.waitForFunction(() => {
-    const player = document.querySelector('#movie_player') as (Element & { getPlaylist?: () => string[] | null }) | null;
-    return (player?.getPlaylist?.()?.length ?? 0) >= 4;
-  }, undefined, { timeout: 40_000 });
+  await page.evaluate(
+    (ids) => window.postMessage({ yqs: 'restore', ids }, location.origin),
+    QUEUED,
+  );
+  await page.waitForFunction(
+    () => {
+      const player = document.querySelector('#movie_player') as
+        | (Element & { getPlaylist?: () => string[] | null })
+        | null;
+      return (player?.getPlaylist?.()?.length ?? 0) >= 4;
+    },
+    undefined,
+    { timeout: 40_000 },
+  );
   await page.waitForTimeout(2000);
 
   await open(`https://www.youtube.com/watch?v=${OTHER}`);
@@ -107,7 +187,12 @@ async function youtubeShots(context: BrowserContext): Promise<{ menu: Buffer; to
   if (!box || !menu) throw new Error('Restore button not found');
   const left = Math.min(box.x, menu.x) - 72;
   const menuShot = await page.screenshot({
-    clip: { x: left, y: 0, width: 1280 - left, height: menu.y + menu.height + 24 },
+    clip: {
+      x: left,
+      y: 0,
+      width: 1280 - left,
+      height: menu.y + menu.height + 24,
+    },
   });
 
   await open(`https://www.youtube.com/watch?v=${PLAYING}`);
@@ -117,17 +202,24 @@ async function youtubeShots(context: BrowserContext): Promise<{ menu: Buffer; to
   const toastBox = await toast.boundingBox();
   if (!toastBox) throw new Error('Toast not found');
   const toastShot = await page.screenshot({
-    clip: { x: 0, y: toastBox.y - 40, width: toastBox.x + toastBox.width + 40, height: toastBox.height + 80 },
+    clip: {
+      x: 0,
+      y: toastBox.y - 40,
+      width: toastBox.x + toastBox.width + 40,
+      height: toastBox.height + 80,
+    },
   });
   return { menu: menuShot, toast: toastShot };
 }
 
-const dataUrl = (png: Buffer): string => `data:image/png;base64,${png.toString('base64')}`;
+const dataUrl = (png: Buffer): string =>
+  `data:image/png;base64,${png.toString('base64')}`;
 
 // 70s print backdrop, desaturated: grainy cream paper, a striped rainbow
 // rising from the horizon and a ribbon of stripes. Sizes are in percent.
 const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .5 0"/></filter><rect width="200" height="200" filter="url(#n)"/></svg>')}")`;
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .5 0"/></filter><rect width="200" height="200" filter="url(#n)"/></svg>',
+)}")`;
 
 const SCENE_CSS = `
   body { margin: 0; overflow: hidden; position: relative; color: #2f2a26;
@@ -162,9 +254,16 @@ const FRAME_CSS = `
   .shots { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 32px; }
 `;
 
-async function frame(page: Page, title: string, text: string, shots: { png: Buffer; width: number }[]): Promise<Buffer> {
+async function frame(
+  page: Page,
+  title: string,
+  text: string,
+  shots: { png: Buffer; width: number }[],
+): Promise<Buffer> {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const images = shots.map(s => `<img class="shot" src="${dataUrl(s.png)}" width="${s.width}">`).join('');
+  const images = shots
+    .map((s) => `<img class="shot" src="${dataUrl(s.png)}" width="${s.width}">`)
+    .join('');
   await page.setContent(`<style>${SCENE_CSS}${FRAME_CSS}</style>${scene(97, 100, 30)}
     <div class="text front"><h1>${title}</h1><p>${text}</p></div><div class="shots front">${images}</div>`);
   await page.waitForTimeout(200);
@@ -207,6 +306,7 @@ async function banner(page: Page, list: Buffer): Promise<Buffer> {
 
 const browser = await chromium.launch({ channel: 'chromium' });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+
 for (const copy of Object.values(COPY)) {
   const light = await launch(false, copy);
   const list = await popupShot(light, copy, false);
@@ -218,12 +318,26 @@ for (const copy of Object.values(COPY)) {
 
   const dir = join(OUT, lang(copy));
   await mkdir(dir, { recursive: true });
-  const save = async (name: string, png: Promise<Buffer>): Promise<void> => writeFile(join(dir, name), await png);
+  const save = async (name: string, png: Promise<Buffer>): Promise<void> =>
+    writeFile(join(dir, name), await png);
   const [saved, restore, lost] = copy.shots;
-  await save('1-saved-queues.png', frame(page, ...saved, [{ png: list, width: 400 }]));
-  await save('2-restore-button.png', frame(page, ...restore, [{ png: menu, width: 640 }]));
-  await save('3-lost-queue.png', frame(page, ...lost, [{ png: toast, width: 480 }, { png: settings, width: 400 }]));
+  await save(
+    '1-saved-queues.png',
+    frame(page, ...saved, [{ png: list, width: 400 }]),
+  );
+  await save(
+    '2-restore-button.png',
+    frame(page, ...restore, [{ png: menu, width: 640 }]),
+  );
+  await save(
+    '3-lost-queue.png',
+    frame(page, ...lost, [
+      { png: toast, width: 480 },
+      { png: settings, width: 400 },
+    ]),
+  );
   await save('promo-440x280.png', promo(page, copy.tagline));
-  if (lang(copy) === 'en') await writeFile(join(OUT, 'banner.png'), await banner(page, list));
+  if (lang(copy) === 'en')
+    await writeFile(join(OUT, 'banner.png'), await banner(page, list));
 }
 await browser.close();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="popup.css">
@@ -7,8 +7,8 @@
 <body>
   <section id="list-view">
     <header>
-      <h1 id="heading"></h1>
-      <button class="icon" data-action="settings">
+      <h1 id="heading">Saved queues</h1>
+      <button type="button" class="icon" data-action="settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
       </button>
     </header>
@@ -17,46 +17,46 @@
   </section>
   <section id="settings-view" hidden>
     <header>
-      <button class="icon" data-action="back">
+      <button type="button" class="icon" data-action="back">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
       </button>
-      <h1 id="settings-heading"></h1>
+      <h1 id="settings-heading">Settings</h1>
     </header>
     <label class="setting">
-      <span id="show-button-label"></span>
-      <input type="checkbox" id="show-button" role="switch">
+      <span id="show-button-label">Show the restore button on YouTube</span>
+      <input type="checkbox" id="show-button" role="switch" aria-checked="false">
     </label>
     <fieldset class="choice">
       <legend></legend>
       <label>
         <input type="radio" name="restore" value="full">
-        <span><span data-text="restoreFull"></span><span class="hint" data-text="restoreFullHint"></span></span>
+        <span><span data-text="restoreFull">The whole queue</span><span class="hint" data-text="restoreFullHint"></span></span>
       </label>
       <label>
         <input type="radio" name="restore" value="remaining">
-        <span><span data-text="restoreRemaining"></span><span class="hint" data-text="restoreRemainingHint"></span></span>
+        <span><span data-text="restoreRemaining">Only what is left</span><span class="hint" data-text="restoreRemainingHint"></span></span>
       </label>
     </fieldset>
   </section>
   <div id="menu" role="menu" hidden>
-    <button role="menuitem" tabindex="-1" data-action="restore-all"></button>
-    <button role="menuitem" tabindex="-1" data-action="pin"></button>
-    <button role="menuitem" tabindex="-1" data-action="delete"></button>
+    <button type="button" role="menuitem" tabindex="-1" data-action="restore-all"></button>
+    <button type="button" role="menuitem" tabindex="-1" data-action="pin"></button>
+    <button type="button" role="menuitem" tabindex="-1" data-action="delete"></button>
   </div>
   <div id="snackbar" role="status" hidden>
     <span></span>
-    <button data-action="undo"></button>
+    <button type="button" data-action="undo"></button>
   </div>
   <template id="queue">
     <li class="queue">
-      <button class="row" data-action="restore">
+      <button type="button" class="row" data-action="restore">
         <span class="title"></span>
         <span class="meta"></span>
       </button>
-      <button class="icon expand" data-action="preview" aria-expanded="false">
+      <button type="button" class="icon expand" data-action="preview" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
       </button>
-      <button class="icon" data-action="menu" aria-haspopup="menu" aria-expanded="false">
+      <button type="button" class="icon" data-action="menu" aria-haspopup="menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
       </button>
       <ol class="preview" hidden></ol>

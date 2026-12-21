@@ -11,12 +11,8 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": [
-    "storage"
-  ],
-  "host_permissions": [
-    "https://www.youtube.com/*"
-  ],
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.youtube.com/*"],
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
@@ -29,21 +25,13 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://www.youtube.com/*"
-      ],
-      "js": [
-        "dist/main.js"
-      ],
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["dist/main.js"],
       "world": "MAIN"
     },
     {
-      "matches": [
-        "https://www.youtube.com/*"
-      ],
-      "js": [
-        "dist/content.js"
-      ]
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["dist/content.js"]
     }
   ]
 }

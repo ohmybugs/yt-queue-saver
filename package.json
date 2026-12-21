@@ -10,9 +10,12 @@
     "test:e2e": "npm run build && node --test tests/e2e.test.ts",
     "store:images": "npm run build && node store/images.ts",
     "package": "npm run build && rm -f yt-queue-saver.zip && zip -qr yt-queue-saver.zip manifest.json _locales dist popup icons -x icons/icon.svg",
-    "package:crx": "test -f \"${CRX_KEY:?set CRX_KEY to the signing key path}\" && npm run package && crx3 -p \"$CRX_KEY\" -o yt-queue-saver.crx < yt-queue-saver.zip"
+    "package:crx": "test -f \"${CRX_KEY:?set CRX_KEY to the signing key path}\" && npm run package && crx3 -p \"$CRX_KEY\" -o yt-queue-saver.crx < yt-queue-saver.zip",
+    "lint": "biome check .",
+    "format": "biome check --write ."
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.12",
     "crx3": "^2.0.0",

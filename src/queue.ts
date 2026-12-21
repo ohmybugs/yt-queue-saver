@@ -62,40 +62,65 @@ const dayNumber = (ms: number): number => {
 
 export function dayGroup(savedAt: number, now: number): DayGroup {
   const days = dayNumber(now) - dayNumber(savedAt);
-  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 7 ? 'thisWeek' : 'older';
+  return days <= 0
+    ? 'today'
+    : days === 1
+      ? 'yesterday'
+      : days < 7
+        ? 'thisWeek'
+        : 'older';
 }
 
 export type QueueGroup = DayGroup | 'pinned';
 
 // Pinned queues first, then the others by day, newest first as saved.
-export function groupQueues(queues: SavedQueue[], now: number): [QueueGroup, SavedQueue[]][] {
+export function groupQueues(
+  queues: SavedQueue[],
+  now: number,
+): [QueueGroup, SavedQueue[]][] {
   const groups = new Map<QueueGroup, SavedQueue[]>();
-  for (const q of [...queues.filter(q => q.pinned), ...queues.filter(q => !q.pinned)]) {
+  for (const q of [
+    ...queues.filter((q) => q.pinned),
+    ...queues.filter((q) => !q.pinned),
+  ]) {
     const group = q.pinned ? 'pinned' : dayGroup(q.savedAt, now);
-    groups.set(group, [...groups.get(group) ?? [], q]);
+    groups.set(group, [...(groups.get(group) ?? []), q]);
   }
   return [...groups];
 }
 
 const sameVideos = (a: SavedQueue, b: SavedQueue): boolean =>
-  a.items.length === b.items.length && a.items.every((item, i) => item.id === b.items[i]?.id);
+  a.items.length === b.items.length &&
+  a.items.every((item, i) => item.id === b.items[i]?.id);
 
 // A copy with the same videos is a queue already restored: keep only the
 // newest, pinned if the copy was. Pinned queues don't count for the limit.
-export function upsertQueue(queues: SavedQueue[], queue: SavedQueue): SavedQueue[] {
-  const replaced = queues.filter(q => q.id === queue.id || sameVideos(q, queue));
-  const saved = replaced.some(q => q.pinned) ? { ...queue, pinned: true } : queue;
+export function upsertQueue(
+  queues: SavedQueue[],
+  queue: SavedQueue,
+): SavedQueue[] {
+  const replaced = queues.filter(
+    (q) => q.id === queue.id || sameVideos(q, queue),
+  );
+  const saved = replaced.some((q) => q.pinned)
+    ? { ...queue, pinned: true }
+    : queue;
   let unpinned = saved.pinned ? 0 : 1;
-  const rest = queues.filter(q => !replaced.includes(q) && (q.pinned || ++unpinned <= MAX_QUEUES));
+  const rest = queues.filter(
+    (q) => !replaced.includes(q) && (q.pinned || ++unpinned <= MAX_QUEUES),
+  );
   return [saved, ...rest];
 }
 
 // The playing video stays where it is: only what came after it is re-added.
-export function idsToRestore(queue: SavedQueue, playingId: string | null): string[] {
-  const ids = queue.items.map(i => i.id);
+export function idsToRestore(
+  queue: SavedQueue,
+  playingId: string | null,
+): string[] {
+  const ids = queue.items.map((i) => i.id);
   const at = playingId ? ids.indexOf(playingId) : -1;
   if (at >= 0) return ids.slice(at + 1);
-  return ids.slice(queue.current).filter(id => id !== playingId);
+  return ids.slice(queue.current).filter((id) => id !== playingId);
 }
 
 export function lostQueueFor(
@@ -103,10 +128,13 @@ export function lostQueueFor(
   playingId: string,
   now: number,
 ): SavedQueue | undefined {
-  return queues.find(q => !q.dismissed
-    && now - q.savedAt < BANNER_MAX_AGE
-    && q.items.some(i => i.id === playingId)
-    && idsToRestore(q, playingId).length > 0);
+  return queues.find(
+    (q) =>
+      !q.dismissed &&
+      now - q.savedAt < BANNER_MAX_AGE &&
+      q.items.some((i) => i.id === playingId) &&
+      idsToRestore(q, playingId).length > 0,
+  );
 }
 
 // The player only names the playing video: the rest come from the page,
@@ -118,17 +146,26 @@ export function toSavedQueue(
   fromPage: (videoId: string) => QueueItem | null,
   now: number,
 ): SavedQueue {
-  const known = new Map([...saved].reverse().flatMap(q => q.items).map(i => [i.id, i]));
+  const known = new Map(
+    [...saved]
+      .reverse()
+      .flatMap((q) => q.items)
+      .map((i) => [i.id, i]),
+  );
   const items = live.ids.map((videoId, i): QueueItem => {
-    if (i === live.current && live.title) return { id: videoId, title: live.title, channel: live.channel };
-    return fromPage(videoId) ?? known.get(videoId) ?? { id: videoId, title: '', channel: '' };
+    if (i === live.current && live.title)
+      return { id: videoId, title: live.title, channel: live.channel };
+    return (
+      fromPage(videoId) ??
+      known.get(videoId) ?? { id: videoId, title: '', channel: '' }
+    );
   });
   return { id, current: live.current, items, savedAt: now };
 }
 
 // A queue sharing no video with the previous one is a new queue, not an edit.
 export const isNewQueue = (previous: string[], next: string[]): boolean =>
-  previous.length > 0 && !next.some(id => previous.includes(id));
+  previous.length > 0 && !next.some((id) => previous.includes(id));
 
 export function isPageMessage(data: unknown): data is PageMessage {
   return typeof data === 'object' && data !== null && 'yqs' in data;
@@ -143,13 +180,21 @@ export interface Settings {
 /** full: whole queue, resuming where it was; fromStart: whole queue, from the first video. */
 export type RestoreMode = Settings['restore'] | 'fromStart';
 
-export const restoreMode = (fromStart: boolean, settings: Settings): RestoreMode =>
-  fromStart ? 'fromStart' : settings.restore;
+export const restoreMode = (
+  fromStart: boolean,
+  settings: Settings,
+): RestoreMode => (fromStart ? 'fromStart' : settings.restore);
 
 // YouTube starts a queue at the playing video: a whole queue has to be
 // rebuilt from its first one, the content script picks up the hash.
-export function restoreLink(queue: SavedQueue, mode: RestoreMode): string | null {
-  const start = mode === 'remaining' ? queue.items[queue.current] ?? queue.items[0] : queue.items[0];
+export function restoreLink(
+  queue: SavedQueue,
+  mode: RestoreMode,
+): string | null {
+  const start =
+    mode === 'remaining'
+      ? (queue.items[queue.current] ?? queue.items[0])
+      : queue.items[0];
   return start ? `/watch?v=${start.id}#yqs=${queue.id}&mode=${mode}` : null;
 }
 
@@ -161,11 +206,14 @@ const DEFAULT_SETTINGS: Settings = { showButton: true, restore: 'full' };
 
 export async function loadSettings(): Promise<Settings> {
   const stored = await chrome.storage.local.get(SETTINGS_KEY);
-  return { ...DEFAULT_SETTINGS, ...(stored[SETTINGS_KEY] as Partial<Settings> | undefined) };
+  return {
+    ...DEFAULT_SETTINGS,
+    ...(stored[SETTINGS_KEY] as Partial<Settings> | undefined),
+  };
 }
 
 export async function loadQueues(): Promise<SavedQueue[]> {
   const stored = await chrome.storage.local.get(STORAGE_KEY);
   const queues: unknown = stored[STORAGE_KEY];
-  return Array.isArray(queues) ? queues as SavedQueue[] : [];
+  return Array.isArray(queues) ? (queues as SavedQueue[]) : [];
 }
