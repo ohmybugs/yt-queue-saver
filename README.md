@@ -6,6 +6,18 @@ Chrome extension that keeps your YouTube queue across reloads and closed tabs,
 and recreates it as a real YouTube queue, not a playlist. Data stays in
 `chrome.storage.local`; the only permission is `storage` on youtube.com.
 
+## Why this one
+
+It is not a queue manager. Other extensions add a queue of their own, with
+their own buttons, Next button and side panel. This one keeps YouTube's queue
+as it is and makes sure you don't lose it:
+
+- **The real queue.** The mini-player, autoplay and queue controls are
+  YouTube's own. There is nothing new to learn.
+- **One job.** No accounts, no extra features, nothing to set up.
+- **Minimal and open.** One permission, no servers, no tracking. The code is
+  here, releases are signed and the [privacy policy](PRIVACY.md) is public.
+
 > **Beta.** It works day to day, but YouTube changes often and some cases
 > may still need fixes. If something breaks, please
 > [open an issue](https://github.com/ohmybugs/yt-queue-saver/issues).
