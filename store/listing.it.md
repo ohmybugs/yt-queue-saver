@@ -17,7 +17,8 @@ conserva la coda e la ricrea come vera coda di YouTube, non come playlist.
 • Scegli tu: ripristina tutta la coda riprendendo dal video che stavi
   guardando, oppure solo quello che restava. Una coda può anche ripartire dal
   primo video.
-• Con l'aspetto di YouTube: tema chiaro e scuro, in italiano e inglese.
+• Con l'aspetto di YouTube: tema chiaro e scuro, in italiano, inglese, francese,
+  tedesco e spagnolo.
 
 Privata per come è fatta: l'unico permesso è storage e funziona solo su
 youtube.com. Le code restano su questo dispositivo, non viene inviato nulla, non ci sono account né

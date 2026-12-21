@@ -38,7 +38,7 @@ npm run test:e2e   # real YouTube in headless Chrome, HEADED=1 to watch
 
 The listing texts, permission justifications and privacy policy are in
 [`store/`](store) and [PRIVACY.md](PRIVACY.md). `npm run store:images`
-renders the screenshots, the promo tile and this readme's banner into
-`store/images`.
+renders the screenshots and the promo tile of every listing language into
+`store/images/<lang>`, and this readme's banner into `store/images`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).

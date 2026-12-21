@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- French, German and Spanish translations.
+
 ### Changed
 
 - New icon: the queue as three muted 70s stripes, the first one playing.

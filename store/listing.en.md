@@ -17,7 +17,8 @@ keeps the queue and brings it back as a real YouTube queue, not a playlist.
 • Your choice: restore the whole queue and resume at the video you were
   watching, or only what was left. A queue can also start over from its first
   video.
-• Looks like YouTube: light and dark theme, in English and Italian.
+• Looks like YouTube: light and dark theme, in English, Italian, French, German
+  and Spanish.
 
 Private by design: the only permission is storage, and it runs only on
 youtube.com. Queues stay on this device, nothing is sent anywhere, there is no account and no analytics.
