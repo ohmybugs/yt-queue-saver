@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- New icon: the queue as three muted 70s stripes, the first one playing.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

@@ -110,36 +110,63 @@ async function youtubeShots(context: BrowserContext): Promise<{ menu: Buffer; to
 
 const dataUrl = (png: Buffer): string => `data:image/png;base64,${png.toString('base64')}`;
 
+// 70s print backdrop, desaturated: grainy cream paper, a striped rainbow
+// rising from the horizon and a ribbon of stripes. Sizes are in percent.
+const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .5 0"/></filter><rect width="200" height="200" filter="url(#n)"/></svg>')}")`;
+
+const SCENE_CSS = `
+  body { margin: 0; overflow: hidden; position: relative; color: #2f2a26;
+    font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
+    background: linear-gradient(#f3ebdc 0 74%, #b8714f 74% 75.4%, #f3ebdc 75.4% 76.4%,
+      #c9a25a 76.4% 77.8%, #f3ebdc 77.8% 78.8%, #6b8f8a 78.8% 80.2%, #eadfca 80.2%); }
+  body::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: ${GRAIN}; opacity: 0.35; mix-blend-mode: multiply; }
+  .sky { position: absolute; z-index: 0; inset: 0 0 26% 0; overflow: hidden; }
+  .sun { position: absolute; aspect-ratio: 1; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, #e9c98f 0 34%, transparent 34% 40%,
+      #c9a25a 40% 54%, #f3ebdc 54% 58%, #b8714f 58% 72%, #f3ebdc 72% 76%,
+      #6b8f8a 76% 90%, transparent 90%); }
+  .front { position: relative; z-index: 1; }
+  h1 { font-weight: 700; letter-spacing: -0.01em; }
+  p { color: #6b5f52; }
+  .shot { border-radius: 10px;
+    box-shadow: 0 0 0 1px rgb(47 42 38 / 0.12), 8px 8px 0 rgb(184 113 79 / 0.35); }
+`;
+
+// The rainbow sits in the sky, clipped at the horizon; sunY is relative to it.
+const scene = (sunX: number, sunY: number, sunSize: number): string =>
+  `<div class="sky"><div class="sun" style="left:${sunX}%;top:${sunY}%;width:${sunSize}%"></div></div>`;
+
 const FRAME_CSS = `
-  body { margin: 0; width: 1280px; height: 800px; display: flex; align-items: center;
-    gap: 64px; padding: 0 80px; box-sizing: border-box; background: #ece9e2;
-    font-family: Roboto, Arial, sans-serif; color: #0f0f0f; }
+  body { width: 1280px; height: 800px; display: flex; align-items: center;
+    gap: 64px; padding: 0 80px; box-sizing: border-box; }
   .text { flex: 0 0 420px; }
-  h1 { margin: 0 0 20px; font-size: 44px; line-height: 52px; font-weight: 700; }
-  p { margin: 0; font-size: 22px; line-height: 32px; color: #3d3d3d; }
+  h1 { margin: 0 0 20px; font-size: 44px; line-height: 52px; }
+  p { margin: 0; font-size: 22px; line-height: 32px; }
   .shots { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 32px; }
-  img { border-radius: 12px; box-shadow: 0 12px 48px rgb(0 0 0 / 0.18); }
 `;
 
 async function frame(page: Page, title: string, text: string, shots: { png: Buffer; width: number }[]): Promise<Buffer> {
-  const images = shots.map(s => `<img src="${dataUrl(s.png)}" width="${s.width}">`).join('');
-  await page.setContent(`<style>${FRAME_CSS}</style>
-    <div class="text"><h1>${title}</h1><p>${text}</p></div><div class="shots">${images}</div>`);
+  const images = shots.map(s => `<img class="shot" src="${dataUrl(s.png)}" width="${s.width}">`).join('');
+  await page.setContent(`<style>${SCENE_CSS}${FRAME_CSS}</style>${scene(97, 100, 30)}
+    <div class="text front"><h1>${title}</h1><p>${text}</p></div><div class="shots front">${images}</div>`);
   await page.waitForTimeout(200);
   return page.screenshot();
 }
 
 async function promo(page: Page): Promise<Buffer> {
-  const icon = await readFile(join(EXTENSION, 'icons', 'icon128.png'));
+  const icon = await readFile(join(EXTENSION, 'icons', 'icon.svg'));
   await page.setViewportSize({ width: 440, height: 280 });
-  await page.setContent(`<style>
-    body { margin: 0; width: 440px; height: 280px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 12px; background: #ece9e2;
-      font-family: Roboto, Arial, sans-serif; color: #0f0f0f; }
-    h1 { margin: 0; font-size: 30px; font-weight: 700; }
-    p { margin: 0; font-size: 16px; color: #3d3d3d; }
-  </style><img src="${dataUrl(icon)}" width="112"><h1>YT Queue Saver</h1>
-  <p>Your YouTube queue, saved.</p>`);
+  await page.setContent(`<style>${SCENE_CSS}
+    body { width: 440px; height: 280px; }
+    .text { position: absolute; left: 32px; top: 34px; }
+    h1 { margin: 12px 0 6px; font-size: 28px; }
+    p { margin: 0; font-size: 15px; }
+  </style>${scene(80, 100, 36)}
+  <div class="text front"><img src="data:image/svg+xml;base64,${icon.toString('base64')}" width="72">
+  <h1>YT Queue Saver</h1><p>Your YouTube queue, saved.</p></div>`);
   await page.waitForTimeout(200);
   return page.screenshot();
 }
@@ -148,18 +175,17 @@ async function promo(page: Page): Promise<Buffer> {
 async function banner(page: Page, list: Buffer): Promise<Buffer> {
   const icon = await readFile(join(EXTENSION, 'icons', 'icon.svg'));
   await page.setViewportSize({ width: 1280, height: 640 });
-  await page.setContent(`<style>
-    body { margin: 0; width: 1280px; height: 640px; overflow: hidden; position: relative;
-      background: #ece9e2; font-family: Roboto, Arial, sans-serif; color: #0f0f0f; }
+  await page.setContent(`<style>${SCENE_CSS}
+    body { width: 1280px; height: 640px; }
     .text { position: absolute; left: 96px; top: 50%; transform: translateY(-50%); width: 560px; }
-    h1 { margin: 24px 0 16px; font-size: 64px; line-height: 72px; font-weight: 700; }
-    p { margin: 0; font-size: 26px; line-height: 38px; color: #3d3d3d; }
-    .shot { position: absolute; right: 96px; top: 72px; width: 420px; border-radius: 12px;
-      box-shadow: 0 12px 48px rgb(0 0 0 / 0.18); }
-  </style><div class="text"><img src="data:image/svg+xml;base64,${icon.toString('base64')}" width="112">
+    h1 { margin: 24px 0 16px; font-size: 64px; line-height: 72px; }
+    p { margin: 0; font-size: 26px; line-height: 38px; }
+    .shot { position: absolute; right: 96px; top: 72px; width: 420px; }
+  </style>${scene(99, 100, 28)}
+  <div class="text front"><img src="data:image/svg+xml;base64,${icon.toString('base64')}" width="112">
   <h1>YT Queue Saver</h1>
   <p>Your YouTube queue survives reloads and closed tabs, and comes back as a real queue.</p></div>
-  <img class="shot" src="${dataUrl(list)}">`);
+  <img class="shot front" src="${dataUrl(list)}">`);
   await page.waitForTimeout(200);
   return page.screenshot();
 }
