@@ -27,7 +27,15 @@ jobs:
           version=$(node -p "require('./manifest.json').version")
           core=${TAG#v}; core=${core%%-*}
           [ "$core" = "$version" ] || { echo "Tag $TAG does not match manifest $version"; exit 1; }
-      - run: npm run package
+      # Verified CRX uploads: the store accepts only updates signed with this key.
+      - name: Package and sign
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          export CRX_KEY="$RUNNER_TEMP/crx-key.pem"
+          (umask 077; printf '%s\n' "$CRX_PRIVATE_KEY" > "$CRX_KEY")
+          npm run package:crx
+          rm "$CRX_KEY"
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,4 +43,4 @@ jobs:
         run: |
           prerelease=""
           case "$TAG" in *-*) prerelease="--prerelease";; esac
-          gh release create "$TAG" yt-queue-saver.zip --title "$TAG" --generate-notes $prerelease
+          gh release create "$TAG" yt-queue-saver.zip yt-queue-saver.crx --title "$TAG" --generate-notes $prerelease

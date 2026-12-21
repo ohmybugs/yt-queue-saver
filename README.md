@@ -41,4 +41,9 @@ The listing texts, permission justifications and privacy policy are in
 renders the screenshots and the promo tile of every listing language into
 `store/images/<lang>`, and this readme's banner into `store/images`.
 
+The store takes only updates signed with the project's key (Verified CRX
+uploads). Every release attaches `yt-queue-saver.crx`, signed in CI with the
+`CRX_PRIVATE_KEY` secret; `CRX_KEY=/path/to/key.pem npm run package:crx`
+signs locally. The public key is [`store/crx-public-key.pem`](store/crx-public-key.pem).
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
