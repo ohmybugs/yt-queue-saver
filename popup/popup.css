@@ -159,6 +159,15 @@ svg {
   display: none;
 }
 
+.expand {
+  margin-right: 0;
+}
+
+.queue [data-action="menu"],
+[data-action="settings"] {
+  margin-right: 8px;
+}
+
 .expand svg {
   transition: transform 0.2s;
 }

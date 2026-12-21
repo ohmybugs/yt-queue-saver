@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Popup icons follow YouTube's spacing.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added
