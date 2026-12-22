@@ -57,7 +57,7 @@ no creditworthiness use).
 
 ## Privacy policy
 
-https://github.com/ohmybugs/yt-queue-saver/blob/master/PRIVACY.md
+https://github.com/ohmybugs/yt-queue-saver/blob/main/PRIVACY.md
 
 ## Support
 
