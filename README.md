@@ -2,6 +2,8 @@
 
 ![YT Queue Saver: your YouTube queue survives reloads and closed tabs](store/images/banner.png)
 
+<a href="https://chromewebstore.google.com/detail/yt-queue-saver/jdaleiikjecobohgfifdmcncmbibolfi"><img src="store/images/chrome-web-store-badge.svg" alt="Available in the Chrome Web Store" height="56"></a>
+
 Chrome extension that keeps your YouTube queue across reloads and closed tabs,
 and recreates it as a real YouTube queue, not a playlist. Data stays in
 `chrome.storage.local`; the only permission is `storage` on youtube.com.
@@ -24,7 +26,9 @@ as it is and makes sure you don't lose it:
 
 ## Install
 
-Download `yt-queue-saver.zip` from the latest
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/yt-queue-saver/jdaleiikjecobohgfifdmcncmbibolfi).
+
+To load it unpacked instead, download `yt-queue-saver.zip` from the latest
 [release](https://github.com/ohmybugs/yt-queue-saver/releases) and unzip it.
 Open `chrome://extensions`, enable Developer mode, then "Load unpacked" and
 pick the unzipped folder.
@@ -59,3 +63,10 @@ uploads). Every release attaches `yt-queue-saver.crx`, signed in CI with the
 signs locally. The public key is [`store/crx-public-key.pem`](store/crx-public-key.pem).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## Trademarks
+
+Chrome, Chrome Web Store and the Chrome Web Store logo are trademarks of
+Google LLC. This project is not affiliated with or endorsed by Google. The
+icon in the store badge comes from
+[SVG Icons](https://svgicons.com/icon/110629/chrome-web-store).
